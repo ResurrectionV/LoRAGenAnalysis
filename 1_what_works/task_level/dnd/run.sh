@@ -1,0 +1,19 @@
+#!/bin/bash
+# DnD on the 20 task pools: train 8,000 steps on 2 GPUs (batch 8 per GPU) -> 5 adapters per task.
+set -eu
+export DND_REPO=${DND_REPO:-Drag-and-Drop-LLMs}     # clone of https://github.com/jerryliang24/Drag-and-Drop-LLMs
+export PYTHONHASHSEED=0 TOKENIZERS_PARALLELISM=false
+BASE_MODEL=${BASE_MODEL:-Qwen/Qwen3-1.7B-Base}
+DATA_DIR=${DATA_DIR:-data}
+POOLS_JSON=${POOLS_JSON:-../pools.json}
+R=${RUN_DIR:-runs/dnd}
+mkdir -p $R
+
+# condition source per task: the "prompt" column of its SFT training rows (unlabeled)
+python -c "import json; json.dump({p['dataset']: '$DATA_DIR/sft/' + p['dataset'] + '/train.parquet' for p in json.load(open('$POOLS_JSON'))}, open('$R/specs.json', 'w'), indent=1)"
+TASKS=$(python -c "import json; print(' '.join(f\"--task {p['path']}:$DATA_DIR/sft/{p['dataset']}/train.parquet:prompt\" for p in json.load(open('$POOLS_JSON'))))")
+
+accelerate launch --num_processes 2 --mixed_precision bf16 -m dnd_port.dnd_full --base $BASE_MODEL $TASKS \
+  --out $R/ckpt --batch_size 8 --total_steps 8000 --lr 3e-5 --wd 0.1 --save_every 1000 --log_every 50
+python -m dnd_port.sample_dnd --ckpt $R/ckpt/dndfull_step008000.pt --pools_json $POOLS_JSON --specs $R/specs.json \
+  --out $R/generated --n 5        # -> $R/generated/<task>/g0..g4

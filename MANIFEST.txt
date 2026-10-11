@@ -1,0 +1,108 @@
+README.md                                                   overview, layout, paper section -> folder, upstream repositories, conventions
+MANIFEST.txt                                                this file
+1_what_works/task_level/README.md                           overview of the task-level pipeline and its variables
+1_what_works/task_level/pools.json                          the 20 task pools (domain, task, relative path, size)
+1_what_works/task_level/task_descriptions.json              30 descriptions per task (20 training / 10 held out)
+1_what_works/task_level/sft_pool/README.md                  pool protocol and data format
+1_what_works/task_level/sft_pool/build_kodcode_data.py      KodCode-V1 -> 12 subset tasks, seed-problem-level split, SFT rows
+1_what_works/task_level/sft_pool/sample_rft_mathqa.py       MathQA training solutions by rejection sampling from the base model
+1_what_works/task_level/sft_pool/merge_rft_mathqa.py        merge RFT shards into SFT train / test files
+1_what_works/task_level/sft_pool/train_stage1.py            stage 1: one LoRA per task trained to convergence
+1_what_works/task_level/sft_pool/train_stage2.py            stage 2: 100 consecutive adapters (the pool)
+1_what_works/task_level/sft_pool/run_pool.sh                both stages for one task with the settings used
+1_what_works/task_level/t2l/README.md                       T2L files and settings
+1_what_works/task_level/t2l/t2l/__init__.py                 T2L package: public names
+1_what_works/task_level/t2l/t2l/hypernet.py                 T2L hypernetwork (S / M / L), zero-adapter initialisation
+1_what_works/task_level/t2l/t2l/text_encoder.py             frozen sentence encoder for task descriptions
+1_what_works/task_level/t2l/t2l/lora_target.py              attach generated A, B to the base LLM; PEFT key names
+1_what_works/task_level/t2l/t2l/data.py                     SFT rows dataset and single-task batch sampler
+1_what_works/task_level/t2l/config_t2l_m.yaml               T2L-M training configuration
+1_what_works/task_level/t2l/build_jsonl.py                  T2L training rows for the 20 tasks
+1_what_works/task_level/t2l/train_sft.py                    T2L training with the SFT loss through the frozen base model
+1_what_works/task_level/t2l/sample_adapters.py              one adapter per held-out description, PEFT export
+1_what_works/task_level/t2l/run.sh                          build rows -> train -> generate
+1_what_works/task_level/loragen/README.md                   LoRAGen port: files, settings, upstream dependency
+1_what_works/task_level/loragen/prep_data.py                pool adapters -> per-task tensors
+1_what_works/task_level/loragen/model.py                    LoRA VAE for seven modules; direction and spectral losses on dW
+1_what_works/task_level/loragen/train_vae.py                stage 1 (VAE), single GPU or DDP
+1_what_works/task_level/loragen/embed_text.py               FLAN-T5-large description embeddings
+1_what_works/task_level/loragen/denoiser.py                 conditional transformer denoiser
+1_what_works/task_level/loragen/train_diff.py               stage 2 (latent diffusion, v-prediction)
+1_what_works/task_level/loragen/sample.py                   DDPM sampling -> VAE decoder -> PEFT adapters; VAE reconstructions
+1_what_works/task_level/loragen/run.sh                      all LoRAGen steps for the 20 pools
+1_what_works/task_level/dnd/README.md                       DnD port: files, settings, upstream dependency
+1_what_works/task_level/dnd/dnd_port/__init__.py            package marker
+1_what_works/task_level/dnd/dnd_port/lora_tokenizer.py      adapters <-> 2D token grid with per-module z-scoring
+1_what_works/task_level/dnd/dnd_port/dnd_full.py            DnD training on several pools with the upstream model classes
+1_what_works/task_level/dnd/dnd_port/sample_dnd.py          DnD generation -> PEFT adapters
+1_what_works/task_level/dnd/run.sh                          DnD training and generation for the 20 pools
+1_what_works/task_level/eval/README.md                      test sets, budgets, metrics, how each table row is computed
+1_what_works/task_level/eval/tasks.py                       per task family: items, prompts, budgets, answer extraction, scorers
+1_what_works/task_level/eval/eval_adapters.py               base model + adapters on one task (Base, SFT, generated rows)
+1_what_works/task_level/eval/eval_icl.py                    5-shot ICL, 10 demonstration sets
+1_what_works/task_level/eval/run_eval.sh                    all table rows for one task
+1_what_works/task_level/sni/README.md                       T2L setting: files and settings
+1_what_works/task_level/sni/sni_common.py                   SNI data access, prompt layout, test items, metric
+1_what_works/task_level/sni/train_sft_sni.py                per-task SFT LoRA + 20 collection snapshots
+1_what_works/task_level/sni/prep_text.py                    descriptions, T2L rows, DnD condition texts, pool lists
+1_what_works/task_level/sni/prep_loragen.py                 LoRAGen tensors (21 adapters per task)
+1_what_works/task_level/sni/config_t2l_m_sni.yaml           T2L-M configuration for SNI
+1_what_works/task_level/sni/eval_engine.py                  one vLLM engine, many adapters; SNI suites and task families
+1_what_works/task_level/sni/sni_icl5.py                     5-shot ICL on SNI
+1_what_works/task_level/sni/build_mean_adapter.py           mean of the 220 SFT adapters merged into the base model
+1_what_works/task_level/sni/bench_engine.py                 ten T2L benchmarks through the T2L harness, many adapters per call
+1_what_works/task_level/sni/bench_icl5.py                   5-shot ICL for the T2L benchmarks
+1_what_works/task_level/sni/run.sh                          order of the SNI stages
+1_what_works/context_level/README.md                        context-level methods: files, upstream code, settings
+1_what_works/context_level/qa_common.py                     prompts, answer extraction, dataset loaders, frozen files, F1 / EM
+1_what_works/context_level/shine/shine_common.py            SHINE paths, inference configuration, helpers
+1_what_works/context_level/shine/qwen_chat_template.jinja   Qwen3 chat template without thinking block (SHINE evaluation)
+1_what_works/context_level/shine/prepare.py                 freeze SQuAD / MuSiQue / SQuAD-N test sets as token ids
+1_what_works/context_level/shine/generate.py                SHINE: one generated LoRA per context, PEFT export
+1_what_works/context_level/shine/answer.py                  question-only answering with the generated adapters (vLLM multi-LoRA)
+1_what_works/context_level/prepare.py                       frozen contexts as text; SQuAD-N 2,000-question subset
+1_what_works/context_level/prepare_val.py                   validation sets from the train splits (RAG k, distillation steps)
+1_what_works/context_level/retrieve.py                      chunking, dense retrieval, reranking
+1_what_works/context_level/read.py                          In-Context and RAG reading
+1_what_works/context_level/ga_eval.py                       Generative Adapter (released Mistral-7B checkpoint) evaluation
+1_what_works/context_level/cd_prep.py                       context distillation: question generation, de-duplication, teacher targets
+1_what_works/context_level/cd300_prep.py                    context distillation data with up to 300 questions per context
+1_what_works/context_level/cd_train_qwen.py                 context distillation for Qwen3-8B (SHINE's adapter shape)
+1_what_works/context_level/cd_train_mistral.py              context distillation for Mistral-7B (rank 128 on o_proj)
+1_what_works/context_level/cd_eval.py                       evaluation of distilled adapters
+1_what_works/context_level/make_table.py                    context-level table
+1_what_works/context_level/run.sh                           order of the context-level steps
+1_what_works/context_level/ga_qwen/train_qwen.py            PORT ONLY: compatibility patches to train Generative Adapter on Qwen3-8B
+1_what_works/context_level/ga_qwen/pretrain_qwen8b.sh       PORT ONLY: pretraining launch settings
+1_what_works/efficiency/README.md                           what is measured and how
+1_what_works/efficiency/flopwrap.py                         FLOP counting wrapper for unmodified scripts
+1_what_works/efficiency/sft_flops.py                        per-task SFT training FLOPs
+1_what_works/efficiency/measure_flops.sh                    per-step training FLOPs of the generators; generation FLOPs
+1_what_works/efficiency/plot_taskscale.py                   figure: training cost vs. number of tasks, cost of one more task
+1_what_works/efficiency/eff_llm.py                          in-context / KV cache / question-only cost on SQuAD contexts
+1_what_works/efficiency/eff_gen.py                          adapter generation cost of SHINE / Generative Adapter
+1_what_works/efficiency/eff_len.py                          costs as a function of context length
+1_what_works/efficiency/plot_context_efficiency.py          figure: time, storage, memory vs. context length
+2_whats_next/dbpedia/README.md                              task family, files, settings
+2_whats_next/dbpedia/desc.py                                requirements, held-out tasks, density levels
+2_whats_next/dbpedia/stack.py                               stacked SFT of all task LoRAs; evaluation helpers
+2_whats_next/dbpedia/lg_prep.py                             SFT LoRAs -> LoRAGen tensors, task lists per density
+2_whats_next/dbpedia/lg_embed.py                            FLAN-T5 embeddings of the requirements
+2_whats_next/dbpedia/t2l_sft.py                             T2L with the task loss, K tasks per step
+2_whats_next/dbpedia/eval_gen.py                            evaluate generated adapters on the 400 test texts
+2_whats_next/dbpedia/lg_recon_eval.py                       functional check of VAE reconstructions
+2_whats_next/dbpedia/ref_baselines.py                       reference adapters on held-out tasks
+2_whats_next/dbpedia/plot_density_curve.py                  density figure
+2_whats_next/dbpedia/run.sh                                 order of the DBpedia steps
+2_whats_next/condition_matching/README.md                   experiment definition and order
+2_whats_next/condition_matching/build_gen_jobs.py           matched and uninformative conditions
+2_whats_next/condition_matching/gen_batched.py              batched generation for T2L / LoRAGen / DnD
+2_whats_next/condition_matching/build_eval_jobs.py          evaluation jobs incl. the 36 x 36 cross-condition matrix
+2_whats_next/condition_matching/analyze_matching.py         matched / mismatched / uninformative statistics, Flip IoU, agreement
+2_whats_next/condition_matching/plot_condition_matching.py  bar figure and matrix figure
+2_whats_next/flip_iou/README.md                             definitions, files, order
+2_whats_next/flip_iou/flip_common.py                        Flip IoU / agreement helpers
+2_whats_next/flip_iou/flip_iou_pools.py                     Flip IoU of generated adapters vs. pool members and each other
+2_whats_next/flip_iou/weight_gram.py                        pairwise dW inner products of adapters
+2_whats_next/flip_iou/pool_pairs.py                         dW cosine vs. behaviour over all adapter pairs; Flip IoU vs. test-set size
+2_whats_next/flip_iou/flip_base_dependence.py               Flip IoU against different reference models

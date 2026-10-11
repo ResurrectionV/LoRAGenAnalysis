@@ -1,0 +1,122 @@
+[
+ {
+  "domain": "Math",
+  "dataset": "gsm8k_rft",
+  "path": "pools/gsm8k_rft",
+  "n": 100
+ },
+ {
+  "domain": "Math",
+  "dataset": "math_rft",
+  "path": "pools/math_rft",
+  "n": 100
+ },
+ {
+  "domain": "Math",
+  "dataset": "mathqa",
+  "path": "pools/mathqa",
+  "n": 100
+ },
+ {
+  "domain": "Commonsense",
+  "dataset": "art",
+  "path": "pools/art",
+  "n": 100
+ },
+ {
+  "domain": "Commonsense",
+  "dataset": "piqa",
+  "path": "pools/piqa",
+  "n": 100
+ },
+ {
+  "domain": "Commonsense",
+  "dataset": "ecqa",
+  "path": "pools/ecqa",
+  "n": 100
+ },
+ {
+  "domain": "Commonsense",
+  "dataset": "esnli",
+  "path": "pools/esnli",
+  "n": 100
+ },
+ {
+  "domain": "Commonsense",
+  "dataset": "commongen",
+  "path": "pools/commongen",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_algorithm",
+  "path": "pools/kodcode_algorithm",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_apps",
+  "path": "pools/kodcode_apps",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_code_contests",
+  "path": "pools/kodcode_code_contests",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_codeforces",
+  "path": "pools/kodcode_codeforces",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_data_structure",
+  "path": "pools/kodcode_data_structure",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_docs",
+  "path": "pools/kodcode_docs",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_evol",
+  "path": "pools/kodcode_evol",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_filter",
+  "path": "pools/kodcode_filter",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_leetcode",
+  "path": "pools/kodcode_leetcode",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_package",
+  "path": "pools/kodcode_package",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_prefill",
+  "path": "pools/kodcode_prefill",
+  "n": 100
+ },
+ {
+  "domain": "Code",
+  "dataset": "kodcode_taco",
+  "path": "pools/kodcode_taco",
+  "n": 100
+ }
+]

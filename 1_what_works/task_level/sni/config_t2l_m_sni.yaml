@@ -1,0 +1,13 @@
+# T2L-M on the 220 SNI training tasks: as ../t2l/config_t2l_m.yaml with max_length 1024 (the row limit of the SNI SFT data)
+# and a checkpoint every 1,500 steps for selection on the validation tasks. lr is set to 3e-5 on the command line (1e-4 diverges).
+variant: M
+batch_size: 8
+max_length: 1024
+total_steps: 30000
+lr: 1.0e-4
+warmup: 200
+wd: 0.0
+clip: 1.0
+log_every: 50
+save_every: 1500
+num_workers: 1

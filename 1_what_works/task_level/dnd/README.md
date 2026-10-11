@@ -1,0 +1,17 @@
+# DnD (Drag-and-Drop LLMs)
+
+Port of DnD (https://github.com/jerryliang24/Drag-and-Drop-LLMs, commit `0310b89`) to our LoRA pools.
+The upstream repo is required (`DND_REPO`): the model classes in `workspace/dnd/model/decoderonly.py` are used unchanged.
+
+| file | purpose |
+|---|---|
+| `dnd_port/lora_tokenizer.py` | adapters <-> (T, rank, 256) token grid with per-module z-scoring (4,256 tokens for rank 16 on seven modules) |
+| `dnd_port/dnd_full.py` | training on several pools; each adapter is conditioned on 128 prompts of its own task |
+| `dnd_port/sample_dnd.py` | generation -> PEFT adapters |
+| `run.sh` | training and generation for the 20 pools |
+
+Settings
+- Condition encoder `sentence-transformers/all-MiniLM-L12-v2` (frozen), 128 prompts x 384 tokens per condition; prompts are the unlabeled `prompt` column of the task's SFT training rows.
+- AdamW8bit lr 3e-5, weight decay 0.1, 200 warm-up steps, noise augmentation 1e-4, gradient clipping 1.0, bf16, batch 8 per GPU on 2 GPUs, 8,000 steps, seed 999.
+- Loss weight per token = std over the first 60 pool members, as in the upstream `criterion_weight` scripts.
+- Generation: 5 adapters per task, each from a different draw of 128 prompts; outputs are de-normalised with the mean per-module scale of the training pools.
