@@ -106,7 +106,8 @@ if (
 else:
     net.lora_init_calibrate(Es.flatten(0, 1)[:64].to(dev))
 print(
-    f"T2L-{a.variant} {sum(p.numel() for p in net.parameters()) / 1e6:.1f}M | density {a.dens}: {len(seen)} training tasks | {a.steps} steps x {a.K} tasks x {a.b} texts | lr {a.lr}",
+    f"T2L-{a.variant} {sum(p.numel() for p in net.parameters()) / 1e6:.1f}M | density {a.dens}: "
+    f"{len(seen)} training tasks | {a.steps} steps x {a.K} tasks x {a.b} texts | lr {a.lr}",
     flush=True,
 )
 lidx = torch.arange(L, device=dev)
@@ -233,14 +234,20 @@ for step in range(1, a.steps + 1):
     sch.step()
     run += loss.item()
     if step % 50 == 0:
-        msg = f"step {step:6d} loss {run / 50:.4f} gnorm {float(gn):.2f} lr {sch.get_last_lr()[0]:.1e}"
+        msg = (
+            f"step {step:6d} loss {run / 50:.4f} gnorm {float(gn):.2f} lr "
+            f"{sch.get_last_lr()[0]:.1e}"
+        )
         run = 0.0
         if step % a.eval_every == 0 or step == a.steps:
             s_ba, s_d8 = evaluate(Es[:20, :1], seen[:20], 1)
             u_ba, u_d8 = evaluate(Eu[:, ::3], un, 2)
             hist.append(dict(step=step, seen=s_ba, unseen=u_ba, unseen_dir=u_d8))
             json.dump(hist, open(f"{a.out}/history.json", "w"))
-            msg += f" | bal. acc seen {s_ba:.1f}  unseen {u_ba:.1f} (all 8 classes on the right side {u_d8:.0f}%)"
+            msg += (
+                f" | bal. acc seen {s_ba:.1f}  unseen {u_ba:.1f} (all 8 classes on the right "
+                f"side {u_d8:.0f}%)"
+            )
         print(msg + f" | {time.time() - t0:.0f}s", flush=True)
     if step % 2000 == 0:
         save(f"t2l_step{step:06d}.pt")

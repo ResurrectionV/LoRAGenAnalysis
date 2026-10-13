@@ -208,6 +208,9 @@ for role in ("seen", "unseen"):
         R_ = [r for r in res if r["role"] == role and r["kind"] == k]
         if R_:
             print(
-                f"{role:6s} {k:20s} n={len(R_):4d}  balanced acc {np.mean([r['bal_acc'] for r in R_]):5.1f}  per-class {100 * np.mean([r['per_class'] for r in R_]):5.1f}  all-8 {100 * np.mean([r['all8'] for r in R_]):5.1f}",
+                f"{role:6s} {k:20s} n={len(R_):4d}  balanced acc "
+                f"{np.mean([r['bal_acc'] for r in R_]):5.1f}  per-class "
+                f"{100 * np.mean([r['per_class'] for r in R_]):5.1f}  all-8 "
+                f"{100 * np.mean([r['all8'] for r in R_]):5.1f}",
                 flush=True,
             )

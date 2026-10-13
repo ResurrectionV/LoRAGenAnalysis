@@ -72,7 +72,12 @@ for d in D:
     )
     out[d] = o
     print(
-        f"{d:>3s}% ({len(tr):3d} tasks) | unseen: bal {o['unseen']['bal']:.1f} +-{o['unseen']['ci']:.1f}, all-8 right side {o['unseen']['dir']:.1f}%, all-8 >=90% {o['unseen']['all90']:.1f}% | trained tasks: bal {o['trained']['bal']:.1f}, right side {o['trained']['dir']:.1f}%, >=90% {o['trained']['all90']:.1f}% | nearest {o['nearest']['bal']:.1f} | mean {o['mean']['bal']:.1f} | VAE recon of unseen {o['recon_unseen']:.1f}"
+        f"{d:>3s}% ({len(tr):3d} tasks) | unseen: bal {o['unseen']['bal']:.1f} "
+        f"+-{o['unseen']['ci']:.1f}, all-8 right side {o['unseen']['dir']:.1f}%, all-8 >=90% "
+        f"{o['unseen']['all90']:.1f}% | trained tasks: bal {o['trained']['bal']:.1f}, right side "
+        f"{o['trained']['dir']:.1f}%, >=90% {o['trained']['all90']:.1f}% | nearest "
+        f"{o['nearest']['bal']:.1f} | mean {o['mean']['bal']:.1f} | VAE recon of unseen "
+        f"{o['recon_unseen']:.1f}"
     )
 import os
 
@@ -101,7 +106,8 @@ for d in D:
     }
     out[d]["t2l"] = T2L[d]
     print(
-        f"T2L {d:>3s}%: bal {T2L[d]['bal']:.1f} {[round(b, 1) for b in bal]} | all-8 right side {T2L[d]['dir']:.1f}% {[round(b, 1) for b in dr_]}"
+        f"T2L {d:>3s}%: bal {T2L[d]['bal']:.1f} {[round(b, 1) for b in bal]} | all-8 right side "
+        f"{T2L[d]['dir']:.1f}% {[round(b, 1) for b in dr_]}"
     )
 json.dump(out, open(TAG + "_data.json", "w"), indent=1)
 fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.7), gridspec_kw={"wspace": 0.3})

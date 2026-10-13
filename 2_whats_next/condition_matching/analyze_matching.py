@@ -159,7 +159,11 @@ for m in M + ["sft"]:
     R[m] = r
     d = r["diff_matched_mismatched"]
     print(
-        f"{m:8s} matched {r['matched']:.2f} | mismatched {r['mismatched']:.2f} | uninformative {r['uninformative']:.2f} | mean adapter {r['mean_adapter']:.2f} | base {r['base']:.2f} | "
-        f"matched - mismatched {d[0]:+.2f} [{d[1]:+.2f}, {d[2]:+.2f}] | diagonal = column max {100 * r['diag_is_column_max']:.1f}% | mean rank {r['diag_mean_rank']:.2f} (chance {r['chance_rank']:.1f})"
+        f"{m:8s} matched {r['matched']:.2f} | mismatched {r['mismatched']:.2f} | uninformative "
+        f"{r['uninformative']:.2f} | mean adapter {r['mean_adapter']:.2f} | base {r['base']:.2f} "
+        f"| "
+        f"matched - mismatched {d[0]:+.2f} [{d[1]:+.2f}, {d[2]:+.2f}] | diagonal = column max "
+        f"{100 * r['diag_is_column_max']:.1f}% | mean rank {r['diag_mean_rank']:.2f} (chance "
+        f"{r['chance_rank']:.1f})"
     )
 json.dump(R, open(f"{W}/matching_results.json", "w"), indent=1)

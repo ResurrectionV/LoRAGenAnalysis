@@ -221,7 +221,8 @@ def main():
         run += loss.item()
         if step % a.log_every == 0 and MAIN:
             print(
-                f"  step {step:>6d}/{a.total_steps}  loss={run / a.log_every:.5f}  {(time.time() - t0) / a.log_every * 1000:6.1f} ms/step",
+                f"  step {step:>6d}/{a.total_steps}  loss={run / a.log_every:.5f}  "
+                f"{(time.time() - t0) / a.log_every * 1000:6.1f} ms/step",
                 flush=True,
             )
             run = 0.0

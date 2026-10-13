@@ -55,7 +55,10 @@ def fmt_mc(q, labels, texts, ans, sep="\n"):
 
 def mbpp_ex(r):
     tests = "\n".join(r["test_list"])
-    return f"Instruction: {r['text']} Your code should statisfy the following assertions:\n```python\n{tests}\n```\n\n```python\n{r['code']}\n```"
+    return (
+        f"Instruction: {r['text']} Your code should statisfy the following assertions:\n"
+        f"```python\n{tests}\n```\n\n```python\n{r['code']}\n```"
+    )
 
 
 def pool(task):
@@ -72,7 +75,8 @@ def pool(task):
         ]
     if task == "winogrande":
         return [
-            f"Sentence: {r['sentence']}\n\nOption 1: {r['option1']}\n\nOption 2: {r['option2']}\n\nAnswer: {r['answer']}"
+            f"Sentence: {r['sentence']}\n\nOption 1: {r['option1']}\n\nOption 2: "
+            f"{r['option2']}\n\nAnswer: {r['answer']}"
             for r in load_dataset("allenai/winogrande", "winogrande_debiased", split="train")
         ]
     if task == "piqa":

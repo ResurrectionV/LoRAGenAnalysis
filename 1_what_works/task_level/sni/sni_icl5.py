@@ -98,7 +98,8 @@ for s in seeds:
         sc_.pop("per_item")
         res[t][f"icl{a.shots}_s{s}"] = sc_
     print(
-        f" seed {s}: task average {np.mean([res[t][f'icl{a.shots}_s{s}']['main'] for t in T]):.2f} over {len(T)} tasks",
+        f" seed {s}: task average "
+        f"{np.mean([res[t][f'icl{a.shots}_s{s}']['main'] for t in T]):.2f} over {len(T)} tasks",
         flush=True,
     )
     json.dump(res, open(a.out, "w"), indent=1)

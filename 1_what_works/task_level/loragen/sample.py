@@ -48,7 +48,8 @@ c2 = (1 - acp) * al.sqrt() / (1 - ac)
 
 
 def key(l, m, ab):
-    return f"base_model.model.model.layers.{l}.{'self_attn' if m in ('q_proj','k_proj','v_proj','o_proj') else 'mlp'}.{m}.lora_{ab}.weight"
+    block = "self_attn" if m in ("q_proj", "k_proj", "v_proj", "o_proj") else "mlp"
+    return f"base_model.model.model.layers.{l}.{block}.{m}.lora_{ab}.weight"
 
 
 def save(w, i, out, src):

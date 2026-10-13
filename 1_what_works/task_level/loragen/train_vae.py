@@ -160,7 +160,8 @@ for ep in range(a.epochs):
         }
     )
     print(
-        f"ep {ep+1:3d} step {step:6d} | train dir {tr[0]:.4f} spec {tr[1]:.5f} kl {tr[2]:.1f} | val dir {v[0]:.4f} (cos {1-v[0]:.4f}) spec {v[1]:.5f} | {time.time()-t0:.0f}s",
+        f"ep {ep+1:3d} step {step:6d} | train dir {tr[0]:.4f} spec {tr[1]:.5f} kl {tr[2]:.1f} | "
+        f"val dir {v[0]:.4f} (cos {1-v[0]:.4f}) spec {v[1]:.5f} | {time.time()-t0:.0f}s",
         flush=True,
     )
     json.dump(hist, open(f"{a.out}/history.json", "w"))

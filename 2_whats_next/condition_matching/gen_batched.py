@@ -29,7 +29,8 @@ MODS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_pr
 
 
 def key(l, m, ab):
-    return f"base_model.model.model.layers.{l}.{'self_attn' if m in MODS[:4] else 'mlp'}.{m}.lora_{ab}.weight"
+    block = "self_attn" if m in MODS[:4] else "mlp"
+    return f"base_model.model.model.layers.{l}.{block}.{m}.lora_{ab}.weight"
 
 
 if a.method == "t2l":

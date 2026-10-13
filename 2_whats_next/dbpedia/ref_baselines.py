@@ -96,6 +96,8 @@ for n in dict.fromkeys(r["name"] for r in res):
         [np.mean([x[k] for x in v]) for v in t.values()]
     )  # average within a task first, then over the 20 tasks
     print(
-        f"{n:42s} n={len(R_):3d} | balanced acc {f('bal_acc'):5.1f} | all 8 classes on the right side {100 * f('dir'):5.1f}% | all 8 classes >= 90% {100 * f('all8'):5.1f}% | wrong classes per adapter {f('wrong'):.2f}",
+        f"{n:42s} n={len(R_):3d} | balanced acc {f('bal_acc'):5.1f} | all 8 classes on the right "
+        f"side {100 * f('dir'):5.1f}% | all 8 classes >= 90% {100 * f('all8'):5.1f}% | wrong "
+        f"classes per adapter {f('wrong'):.2f}",
         flush=True,
     )

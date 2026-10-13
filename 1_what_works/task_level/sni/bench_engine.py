@@ -162,7 +162,8 @@ def main():
         dt = time.time() - t0
         tot += len(P)
         print(
-            f"[wave {wi}] {len(wave)} adapters, {len(P)} items, {ntk} tokens in {dt:.0f}s -> {len(P)/dt:.1f} items/s, {ntk/dt:.0f} tok/s | first {wave[0]['name']}",
+            f"[wave {wi}] {len(wave)} adapters, {len(P)} items, {ntk} tokens in {dt:.0f}s -> "
+            f"{len(P)/dt:.1f} items/s, {ntk/dt:.0f} tok/s | first {wave[0]['name']}",
             flush=True,
         )
         for ji, j in enumerate(wave):

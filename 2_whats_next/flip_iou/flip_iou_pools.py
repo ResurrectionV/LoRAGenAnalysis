@@ -58,14 +58,19 @@ for ds in ["art", "piqa", "ecqa", "esnli"]:
         )
     out[ds] = res
     print(
-        f"\n== {ds}: {res['n']} items | base {res['base_acc']:.1f} | pool members {res['member_acc']:.1f} (flip {100*res['member_flip_frac']:.0f}% of items) | member vs member IoU {res['member_vs_member']:.3f}"
+        f"\n== {ds}: {res['n']} items | base {res['base_acc']:.1f} | pool members "
+        f"{res['member_acc']:.1f} (flip {100*res['member_flip_frac']:.0f}% of items) | member vs "
+        f"member IoU {res['member_vs_member']:.3f}"
     )
     for g in ["dnd", "t2l", "loragen"]:
         r = res[g]
         print(
-            f"   {g:8s} acc {r['acc']:5.1f} flips {100*r['flip_frac']:4.0f}% | IoU with members: mean {r['vs_members_mean']:.3f} max {r['max_vs_members']:.3f} | sample vs sample {r['sample_vs_sample']:.3f}"
+            f"   {g:8s} acc {r['acc']:5.1f} flips {100*r['flip_frac']:4.0f}% | IoU with members: "
+            f"mean {r['vs_members_mean']:.3f} max {r['max_vs_members']:.3f} | sample vs sample "
+            f"{r['sample_vs_sample']:.3f}"
         )
     print(
-        f"   t2l vs loragen {res['t2l_vs_loragen']:.3f} | dnd vs t2l {res['dnd_vs_t2l']:.3f} | dnd vs loragen {res['dnd_vs_loragen']:.3f}"
+        f"   t2l vs loragen {res['t2l_vs_loragen']:.3f} | dnd vs t2l {res['dnd_vs_t2l']:.3f} | "
+        f"dnd vs loragen {res['dnd_vs_loragen']:.3f}"
     )
 json.dump(out, open(OUT + "flip_iou_pools.json", "w"), indent=1)

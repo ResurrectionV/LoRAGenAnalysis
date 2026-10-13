@@ -197,7 +197,13 @@ for gi in range(0, len(cids), a.D):
     del opt, leaves
     torch.cuda.empty_cache()
     json.dump(timing, open(out / f"timing.{Path(a.cids).stem}.json", "w"))
+    group = gi // a.D + 1
+    n_groups = math.ceil(len(cids) / a.D)
+    peak_gib = torch.cuda.max_memory_allocated() / 2**30
+    elapsed = time.time() - t_all
     print(
-        f"group {gi // a.D + 1}/{math.ceil(len(cids) / a.D)} docs {D} loss/doc {last:.4f} train {train_s:.0f}s ({train_s / D:.1f} s/doc) peak {torch.cuda.max_memory_allocated() / 2**30:.0f} GiB total {time.time() - t_all:.0f}s",
+        f"group {group}/{n_groups} docs {D} loss/doc {last:.4f} "
+        f"train {train_s:.0f}s ({train_s / D:.1f} s/doc) "
+        f"peak {peak_gib:.0f} GiB total {elapsed:.0f}s",
         flush=True,
     )

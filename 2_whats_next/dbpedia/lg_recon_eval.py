@@ -81,6 +81,9 @@ for c in range(0, len(tasks), CH):
         cs[k].append(float(num[j] / (n1[j] * n2[j]).sqrt()))
 for k in res:
     print(
-        f"{ckpt} reconstructed LoRA, {k:6s} tasks n={len(res[k]):2d}: balanced acc {np.mean([x[0] for x in res[k]]):5.1f} (min {min(x[0] for x in res[k]):.1f}) | all 8 classes right {100 * np.mean([x[1] for x in res[k]]):5.1f}% | dW cosine {np.mean(cs[k]):.3f}",
+        f"{ckpt} reconstructed LoRA, {k:6s} tasks n={len(res[k]):2d}: balanced acc "
+        f"{np.mean([x[0] for x in res[k]]):5.1f} (min {min(x[0] for x in res[k]):.1f}) | all 8 "
+        f"classes right {100 * np.mean([x[1] for x in res[k]]):5.1f}% | dW cosine "
+        f"{np.mean(cs[k]):.3f}",
         flush=True,
     )

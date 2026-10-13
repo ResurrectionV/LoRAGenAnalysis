@@ -94,7 +94,8 @@ def main():
         ds.task_ids, batch_size=cfg["batch_size"], weighting=args.task_weighting, seed=args.seed
     )
     print(
-        f"{len(ds)} rows | batch_size={cfg['batch_size']} | weighting={args.task_weighting} | {sampler.describe()}",
+        f"{len(ds)} rows | batch_size={cfg['batch_size']} | weighting={args.task_weighting} | "
+        f"{sampler.describe()}",
         flush=True,
     )
     loader = DataLoader(
@@ -187,8 +188,10 @@ def main():
             if step % cfg.get("log_every", 25) == 0:
                 el = time.perf_counter() - t0
                 print(
-                    f"  step {step:>6d}/{cfg['total_steps']}  loss={loss_acc / max(loss_n, 1):.4f}  "
-                    f"gnorm={float(gn):.2f}  lr={sched.get_last_lr()[0]:.2e}  ({step / el:.2f} it/s)",
+                    f"  step {step:>6d}/{cfg['total_steps']}  "
+                    f"loss={loss_acc / max(loss_n, 1):.4f}  "
+                    f"gnorm={float(gn):.2f}  lr={sched.get_last_lr()[0]:.2e}  ({step / el:.2f} "
+                    f"it/s)",
                     flush=True,
                 )
                 loss_acc, loss_n = 0.0, 0

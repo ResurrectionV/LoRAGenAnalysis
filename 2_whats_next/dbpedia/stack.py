@@ -117,7 +117,8 @@ def save_adapters(W, tasks, out, r=8, alpha=16):
         os.makedirs(d, exist_ok=True)
         sd = {}
         for (l, m), w in W.items():
-            p = f"base_model.model.model.layers.{l}.{'mlp' if m in ('gate_proj', 'up_proj', 'down_proj') else 'self_attn'}.{m}"
+            block = "mlp" if m in ("gate_proj", "up_proj", "down_proj") else "self_attn"
+            p = f"base_model.model.model.layers.{l}.{block}.{m}"
             sd[p + ".lora_A.weight"] = w.A[k].detach().float().cpu().contiguous()
             sd[p + ".lora_B.weight"] = w.B[k].detach().float().cpu().contiguous()
         save_file(sd, d + "/adapter_model.safetensors")
@@ -193,7 +194,8 @@ if __name__ == "__main__":
         )
         base = balanced_acc(((lg[:, yn[0]] - lg[:, yn[1]]) > 0).unsqueeze(0).expand(K, -1), Yte)
         print(
-            f"base: balanced acc {base.mean():.1f} | yes rate {100 * float((lg[:, yn[0]] > lg[:, yn[1]]).float().mean()):.1f}%",
+            f"base: balanced acc {base.mean():.1f} | yes rate "
+            f"{100 * float((lg[:, yn[0]] > lg[:, yn[1]]).float().mean()):.1f}%",
             flush=True,
         )
     W = attach(model, K, layers, a.modules.split(","), seed=a.seed)
@@ -207,7 +209,9 @@ if __name__ == "__main__":
         * (1 + math.cos(math.pi * min(1.0, t / steps))),
     )
     print(
-        f"K={K} tasks | layers {a.layers} | modules {a.modules} | {sum(p[0].numel() for p in ps) / 1e6:.2f}M params per task | {steps} steps x {a.b} rows per task",
+        f"K={K} tasks | layers {a.layers} | modules {a.modules} | "
+        f"{sum(p[0].numel() for p in ps) / 1e6:.2f}M params per task | {steps} steps x {a.b} "
+        f"rows per task",
         flush=True,
     )
     g = torch.Generator().manual_seed(a.seed)
@@ -268,7 +272,9 @@ if __name__ == "__main__":
         [((m > 0) == Yte)[:, cls == c].float().mean(1) for c in range(8)], 1
     )  # [K, 8] accuracy on the texts of each class
     print(
-        f"LoRA: balanced acc mean {ba.mean():.1f} min {ba.min():.1f} | tasks >= 95: {int((ba >= 95).sum())}/{K} | per-class acc {100 * per_bit.mean():.1f} | all 8 classes >= 90%: {int((per_bit >= 0.9).all(1).sum())}/{K} | {time.time() - t0:.0f}s",
+        f"LoRA: balanced acc mean {ba.mean():.1f} min {ba.min():.1f} | tasks >= 95: "
+        f"{int((ba >= 95).sum())}/{K} | per-class acc {100 * per_bit.mean():.1f} | all 8 classes "
+        f">= 90%: {int((per_bit >= 0.9).all(1).sum())}/{K} | {time.time() - t0:.0f}s",
         flush=True,
     )
     os.makedirs(a.out, exist_ok=True)

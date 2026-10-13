@@ -97,13 +97,18 @@ for ds in ["art", "piqa", "ecqa", "esnli"]:
     print(
         f"{ds:6s} n={len(b)} base {o['base_acc']:.1f} | "
         + " | ".join(
-            f"{p}: cos {v['dw_cos']:.3f} ans-agree {v['answer_agree']:.3f} FlipIoU {v['flip_iou']:.3f} |dacc| {v['abs_dacc']:.2f}"
+            f"{p}: cos {v['dw_cos']:.3f} ans-agree {v['answer_agree']:.3f} FlipIoU "
+            f"{v['flip_iou']:.3f} |dacc| {v['abs_dacc']:.2f}"
             for p, v in o["pairs"].items()
             if p in ("SFT-SFT", "SFT-T2L", "LoRAGen-SFT", "DnD-SFT", "T2L-T2L", "LoRAGen-T2L")
         )
     )
+    same_iou = o["same_acc_pairs(|dacc|<=0.5pt)"]["flip_iou"]
     print(
-        f"          rho(cos, FlipIoU) all pairs {o['rho_cos_flipiou_all_pairs']:.3f}, excluding member-member {o['rho_cos_flipiou_excl_member_pairs']:.3f}; same-acc pairs n={same.sum()} FlipIoU p5/p50/p95 {o['same_acc_pairs(|dacc|<=0.5pt)']['flip_iou']['p5']:.3f}/{o['same_acc_pairs(|dacc|<=0.5pt)']['flip_iou']['p50']:.3f}/{o['same_acc_pairs(|dacc|<=0.5pt)']['flip_iou']['p95']:.3f}"
+        f"          rho(cos, FlipIoU) all pairs {o['rho_cos_flipiou_all_pairs']:.3f}, "
+        f"excluding member-member {o['rho_cos_flipiou_excl_member_pairs']:.3f}; "
+        f"same-acc pairs n={same.sum()} FlipIoU p5/p50/p95 "
+        f"{same_iou['p5']:.3f}/{same_iou['p50']:.3f}/{same_iou['p95']:.3f}"
     )
     if ds == "esnli":  # Flip IoU of fixed adapter pairs measured on random subsets of the test set
         I = np.where(mem)[0]
@@ -145,7 +150,10 @@ for ds in ["art", "piqa", "ecqa", "esnli"]:
                 sd_agree=float(ag.std(1).mean()),
             )
             print(
-                f"n={nsub:5d} member-member Flip IoU {v[nsub]['mean_iou']:.3f} +- {v[nsub]['sd_over_subsets']:.3f} (5-95%: {v[nsub]['p5']:.3f}-{v[nsub]['p95']:.3f}) agreement {v[nsub]['mean_agree']:.3f} +- {v[nsub]['sd_agree']:.3f}"
+                f"n={nsub:5d} member-member Flip IoU {v[nsub]['mean_iou']:.3f} +- "
+                f"{v[nsub]['sd_over_subsets']:.3f} (5-95%: "
+                f"{v[nsub]['p5']:.3f}-{v[nsub]['p95']:.3f}) agreement "
+                f"{v[nsub]['mean_agree']:.3f} +- {v[nsub]['sd_agree']:.3f}"
             )
         json.dump(
             dict(
