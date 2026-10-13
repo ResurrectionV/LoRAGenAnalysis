@@ -1,17 +1,5 @@
-"""T2L hypernetwork.
+"""T2L hypernetwork."""
 
-Maps  (task_text_emb, layer_idx, module_name)  →  (A, B)
-where A ∈ R^{r×d_in}, B ∈ R^{d_out×r}  are the LoRA matrices for one
-(layer, module) slot in the frozen base LLM.
-
-Architecture (paper Sec. 3):
-    e = concat[ TextEnc(t),  LayerEmb[l],  ModuleEmb[m] ]
-    h = MLPTrunk(e)                                  # depth-N residual MLP
-    flat = OutputHead_m(h)                           # per-module linear
-    A, B = reshape(flat)
-
-`build_t2l(variant, ...)` returns the canonical S / M / L sizes.
-"""
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
@@ -23,23 +11,23 @@ import torch.nn.functional as F
 
 @dataclass
 class T2LConfig:
-    d_text: int                          # text encoder output dim (e.g. 1024 for gte-large)
-    num_layers: int                      # base LLM transformer block count
-    module_dims: Dict[str, Tuple[int, int]]   # {"q_proj": (d_in, d_out), ...}
+    d_text: int  # text encoder output dim (e.g. 1024 for gte-large)
+    num_layers: int  # base LLM transformer block count
+    module_dims: Dict[str, Tuple[int, int]]  # {"q_proj": (d_in, d_out), ...}
     lora_rank: int = 8
     hidden: int = 512
     depth: int = 4
     d_layer_emb: int = 64
     d_module_emb: int = 64
-    head_bottleneck: int = 32            # hidden → bottleneck → r·(d_in+d_out)  ⇒ keeps head params small
+    head_bottleneck: int = 32  # hidden → bottleneck → r·(d_in+d_out)  ⇒ keeps head params small
     dropout: float = 0.0
-    init_scale: float = 0.02             # init std of output head; small ⇒ generated LoRA starts near 0
+    init_scale: float = 0.02  # init std of output head; small ⇒ generated LoRA starts near 0
 
 
 # Tuned to roughly match paper sizes (T2L-S ~5M / T2L-M ~34M / T2L-L ~55M)
 # under Mistral-7B q_proj+v_proj rank-8 (target adapter ≈ 3.4M).
 _VARIANTS = {
-    "S": dict(hidden=256, depth=2, head_bottleneck=32,  d_layer_emb=32, d_module_emb=32),
+    "S": dict(hidden=256, depth=2, head_bottleneck=32, d_layer_emb=32, d_module_emb=32),
     "M": dict(hidden=512, depth=4, head_bottleneck=256, d_layer_emb=64, d_module_emb=64),
     "L": dict(hidden=768, depth=6, head_bottleneck=448, d_layer_emb=64, d_module_emb=64),
 }
@@ -76,20 +64,24 @@ class T2LHypernet(nn.Module):
 
         in_dim = cfg.d_text + cfg.d_layer_emb + cfg.d_module_emb
         self.proj_in = nn.Linear(in_dim, cfg.hidden)
-        self.trunk = nn.ModuleList([_ResMLPBlock(cfg.hidden, cfg.dropout) for _ in range(cfg.depth)])
+        self.trunk = nn.ModuleList(
+            [_ResMLPBlock(cfg.hidden, cfg.dropout) for _ in range(cfg.depth)]
+        )
         self.norm_out = nn.LayerNorm(cfg.hidden)
 
         # Per-module output head: hidden → bottleneck → r·(d_in + d_out)
         # The bottleneck factorisation keeps head params small even though the
         # per-module output dim r·(d_in+d_out) is huge for d≈4096 LLMs.
-        self.heads = nn.ModuleDict({
-            m: nn.Sequential(
-                nn.Linear(cfg.hidden, cfg.head_bottleneck),
-                nn.GELU(),
-                nn.Linear(cfg.head_bottleneck, cfg.lora_rank * (d_in + d_out)),
-            )
-            for m, (d_in, d_out) in cfg.module_dims.items()
-        })
+        self.heads = nn.ModuleDict(
+            {
+                m: nn.Sequential(
+                    nn.Linear(cfg.hidden, cfg.head_bottleneck),
+                    nn.GELU(),
+                    nn.Linear(cfg.head_bottleneck, cfg.lora_rank * (d_in + d_out)),
+                )
+                for m, (d_in, d_out) in cfg.module_dims.items()
+            }
+        )
         # Small init on the final layer ⇒ A,B start ≈ 0 ⇒ generated LoRA ≈ no perturbation
         for h in self.heads.values():
             nn.init.normal_(h[-1].weight, std=cfg.init_scale)
@@ -106,13 +98,15 @@ class T2LHypernet(nn.Module):
 
     def forward(
         self,
-        text_emb: torch.Tensor,                # [B, d_text]
-        layer_idx: torch.Tensor,               # [B] long
+        text_emb: torch.Tensor,  # [B, d_text]
+        layer_idx: torch.Tensor,  # [B] long
         module: str,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Return (A, B) for one (layer, module). Shapes [B, r, d_in], [B, d_out, r]."""
         B = text_emb.shape[0]
-        m_idx = torch.full((B,), self.module_to_idx[module], dtype=torch.long, device=text_emb.device)
+        m_idx = torch.full(
+            (B,), self.module_to_idx[module], dtype=torch.long, device=text_emb.device
+        )
         e_l = self.layer_emb(layer_idx.to(text_emb.device))
         e_m = self.module_emb(m_idx)
         e = torch.cat([text_emb, e_l, e_m], dim=-1)
@@ -144,6 +138,7 @@ class T2LHypernet(nn.Module):
         measured scale reflects the actual conditioning distribution.
         """
         import math
+
         r = self.cfg.lora_rank
         if probe_emb.dim() == 1:
             probe_emb = probe_emb.unsqueeze(0)
@@ -152,8 +147,8 @@ class T2LHypernet(nn.Module):
         layer_idx = torch.randint(0, self.cfg.num_layers, (n,), device=self.device)
         for m, (d_in, d_out) in self.cfg.module_dims.items():
             head = self.heads[m]
-            head[-1].weight[r * d_in:].zero_()
-            head[-1].bias[r * d_in:].zero_()
+            head[-1].weight[r * d_in :].zero_()
+            head[-1].bias[r * d_in :].zero_()
             A, _ = self.forward(probe_emb, layer_idx, m)
             cur = float(A.float().std())
             # PEFT's lora_A init is kaiming_uniform_(a=sqrt(5)) -> std 1/sqrt(3*fan_in)
@@ -165,7 +160,9 @@ class T2LHypernet(nn.Module):
                 print(f"   [init] {m}: A std {cur:.4g} -> {tgt:.4g}, B zeroed", flush=True)
 
     @torch.no_grad()
-    def generate_all(self, text_emb: torch.Tensor) -> Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]]:
+    def generate_all(
+        self, text_emb: torch.Tensor
+    ) -> Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]]:
         """Generate all (layer, module) LoRA blocks for one text embedding.
 
         text_emb: [d_text]  → returns dict {(l, m): (A[r×d_in], B[d_out×r])}.

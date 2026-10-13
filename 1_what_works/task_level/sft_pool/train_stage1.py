@@ -1,10 +1,15 @@
-"""Stage 1 of a task-specific LoRA pool: train one LoRA on the task's SFT rows until convergence.
-The final adapter is the starting point of stage 2 (train_stage2.py) and the SFT row of the task-level tables.
-Loss is computed on the response only; system + user prompt are masked."""
+"""Stage 1 of a task-specific LoRA pool: train one LoRA on the task's SFT rows until convergence."""
+
 import argparse, os, pandas as pd, torch
 from torch.utils.data import Dataset
-from transformers import (AutoModelForCausalLM, AutoTokenizer, Trainer,
-                          TrainerCallback, TrainingArguments, set_seed)
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    Trainer,
+    TrainerCallback,
+    TrainingArguments,
+    set_seed,
+)
 from peft import LoraConfig, get_peft_model
 
 MODULES = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
@@ -23,7 +28,9 @@ class SFTDataset(Dataset):
         r = self.df.iloc[i]
         prefix = self.tok.apply_chat_template(
             [{"role": "system", "content": r["system"]}, {"role": "user", "content": r["prompt"]}],
-            tokenize=True, add_generation_prompt=True)
+            tokenize=True,
+            add_generation_prompt=True,
+        )
         resp = self.tok(r["response"] + self.tok.eos_token, add_special_tokens=False)["input_ids"]
         ids = (prefix + resp)[: self.cutoff]
         labels = ([-100] * len(prefix) + resp)[: self.cutoff]
@@ -56,13 +63,17 @@ class SaveAtFractions(TrainerCallback):
             return
         self.done.add(state.global_step)
         if state.is_world_process_zero:
-            model.save_pretrained(os.path.join(self.out_dir, f"frac{int(f * 100):03d}_step{state.global_step}"))
+            model.save_pretrained(
+                os.path.join(self.out_dir, f"frac{int(f * 100):03d}_step{state.global_step}")
+            )
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen3-1.7B-Base")
-    ap.add_argument("--train", required=True, help="parquet with columns system / prompt / response")
+    ap.add_argument(
+        "--train", required=True, help="parquet with columns system / prompt / response"
+    )
     ap.add_argument("--test", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--fracs", default="0.30,0.60,1.00")
@@ -87,8 +98,16 @@ def main():
 
     model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16)
     model.config.use_cache = False
-    model = get_peft_model(model, LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.0,
-                                             task_type="CAUSAL_LM", target_modules=MODULES))
+    model = get_peft_model(
+        model,
+        LoraConfig(
+            r=a.rank,
+            lora_alpha=2 * a.rank,
+            lora_dropout=0.0,
+            task_type="CAUSAL_LM",
+            target_modules=MODULES,
+        ),
+    )
     model.print_trainable_parameters()
 
     args = TrainingArguments(
@@ -111,8 +130,13 @@ def main():
         seed=a.seed,
         max_grad_norm=1.0,
     )
-    trainer = Trainer(model=model, args=args, train_dataset=train_ds, eval_dataset=eval_ds,
-                      data_collator=lambda f: collate(f, tok.pad_token_id))
+    trainer = Trainer(
+        model=model,
+        args=args,
+        train_dataset=train_ds,
+        eval_dataset=eval_ds,
+        data_collator=lambda f: collate(f, tok.pad_token_id),
+    )
     trainer.add_callback(SaveAtFractions([float(x) for x in a.fracs.split(",")], a.out))
     trainer.train()
     model.save_pretrained(os.path.join(a.out, "final"))

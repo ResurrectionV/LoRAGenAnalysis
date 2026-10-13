@@ -1,10 +1,15 @@
-"""Stage 2 of a task-specific LoRA pool: continue from the stage-1 adapter and keep one adapter per optimiser step
-over a window of consecutive steps (the collection protocol of DnD). These adapters are the generators' training data.
-The cosine schedule is defined over a long horizon, so the learning rate is almost constant inside the window."""
+"""Stage 2 of a task-specific LoRA pool: collect 100 consecutive adapters."""
+
 import argparse, os
 import pandas as pd, torch
-from transformers import (AutoModelForCausalLM, AutoTokenizer, Trainer,
-                          TrainerCallback, TrainingArguments, set_seed)
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    Trainer,
+    TrainerCallback,
+    TrainingArguments,
+    set_seed,
+)
 from peft import PeftModel
 from train_stage1 import SFTDataset, collate
 
@@ -36,8 +41,12 @@ def main():
     ap.add_argument("--per_device", type=int, default=4)
     ap.add_argument("--accum", type=int, default=4)
     ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--horizon-epochs", type=float, default=1.0,
-                    help="length of the cosine schedule, not of the run")
+    ap.add_argument(
+        "--horizon-epochs",
+        type=float,
+        default=1.0,
+        help="length of the cosine schedule, not of the run",
+    )
     ap.add_argument("--collect-start", type=int, default=201)
     ap.add_argument("--collect-count", type=int, default=100)
     ap.add_argument("--seed", type=int, default=1234)
@@ -70,8 +79,12 @@ def main():
         seed=a.seed,
         max_grad_norm=1.0,
     )
-    trainer = Trainer(model=model, args=args, train_dataset=train_ds,
-                      data_collator=lambda f: collate(f, tok.pad_token_id))
+    trainer = Trainer(
+        model=model,
+        args=args,
+        train_dataset=train_ds,
+        data_collator=lambda f: collate(f, tok.pad_token_id),
+    )
     trainer.add_callback(CollectWindow(a.collect_start, a.collect_count, a.pool))
     trainer.train()
 

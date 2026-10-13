@@ -1,8 +1,5 @@
-"""Frozen sentence encoder used to embed task descriptions.
+"""Frozen sentence encoder used to embed task descriptions."""
 
-Default = `Alibaba-NLP/gte-large-en-v1.5` (1024-d), matching Sakana T2L.
-Any sentence-transformers / HF encoder model that produces a pooled vector works.
-"""
 from __future__ import annotations
 from typing import List, Sequence
 
@@ -16,7 +13,7 @@ class TextEncoder(nn.Module):
         self,
         model_name: str = "Alibaba-NLP/gte-large-en-v1.5",
         max_length: int = 512,
-        pooling: str = "mean",                # mean | cls
+        pooling: str = "mean",  # mean | cls
         trust_remote_code: bool = True,
     ):
         super().__init__()
@@ -24,7 +21,9 @@ class TextEncoder(nn.Module):
         self.max_length = max_length
         self.pooling = pooling
 
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=trust_remote_code)
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            model_name, trust_remote_code=trust_remote_code
+        )
         self.encoder = AutoModel.from_pretrained(model_name, trust_remote_code=trust_remote_code)
         self.encoder.eval()
         for p in self.encoder.parameters():
@@ -39,8 +38,11 @@ class TextEncoder(nn.Module):
         """Tokenize + forward + pool. Returns [B, d_text] on the encoder's device."""
         device = next(self.encoder.parameters()).device
         toks = self.tokenizer(
-            list(texts), padding=True, truncation=True,
-            max_length=self.max_length, return_tensors="pt",
+            list(texts),
+            padding=True,
+            truncation=True,
+            max_length=self.max_length,
+            return_tensors="pt",
         ).to(device)
         # GTE-v1.5 (NewModel via trust_remote_code) ships token_type_embeddings
         # of size 1; some tokenizer / transformers combos emit token_type_ids
@@ -48,7 +50,7 @@ class TextEncoder(nn.Module):
         # need it and the model defaults to all-zero type ids when missing.
         toks.pop("token_type_ids", None)
         out = self.encoder(**toks)
-        h = out.last_hidden_state                          # [B, T, D]
+        h = out.last_hidden_state  # [B, T, D]
         mask = toks["attention_mask"].unsqueeze(-1).float()
         if self.pooling == "mean":
             emb = (h * mask).sum(1) / mask.sum(1).clamp(min=1.0)

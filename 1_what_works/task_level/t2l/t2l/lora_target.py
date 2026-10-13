@@ -1,14 +1,5 @@
-"""Glue between a HuggingFace causal LM and T2L-generated LoRA matrices.
+"""Glue between a HuggingFace causal LM and T2L-generated LoRA matrices."""
 
-`lora_target_dims(model, target_modules)` → {module_name: (d_in, d_out)} so the
-hypernet can be sized correctly.
-
-`attach_generated_lora(model, generated, scaling)` mutates each target
-nn.Linear so that  y = x W^T + b + scaling · x A^T B^T.
-
-`collect_lora_state_dict(adapter_dir)` reads a PEFT-saved adapter into the
-{(layer, module): (A, B)} dict T2L expects as the recon target.
-"""
 from __future__ import annotations
 import re
 from pathlib import Path
@@ -18,7 +9,9 @@ import torch
 import torch.nn as nn
 
 
-def _find_target_linears(model: nn.Module, target_modules: Iterable[str]) -> List[Tuple[int, str, nn.Linear]]:
+def _find_target_linears(
+    model: nn.Module, target_modules: Iterable[str]
+) -> List[Tuple[int, str, nn.Linear]]:
     """Walk the LM and return [(layer_idx, module_name, linear_module), ...]
     Assumes module path contains 'layers.{N}.' (LLaMA / Mistral / Qwen convention).
     """
@@ -52,6 +45,7 @@ def lora_target_dims(model: nn.Module, target_modules: Iterable[str]) -> Dict[st
 
 class _LoRAWrappedLinear(nn.Module):
     """Wraps a frozen nn.Linear with externally-provided A, B; mutating A,B mutates the adapter."""
+
     def __init__(self, base: nn.Linear, A: torch.Tensor, B: torch.Tensor, scaling: float):
         super().__init__()
         self.base = base
@@ -70,7 +64,9 @@ class _LoRAWrappedLinear(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         out = self.base(x)
         # x: [..., d_in]  →  x @ A^T : [..., r]  →  ... @ B^T : [..., d_out]
-        delta = torch.matmul(torch.matmul(x, self.lora_A.transpose(-1, -2)), self.lora_B.transpose(-1, -2))
+        delta = torch.matmul(
+            torch.matmul(x, self.lora_A.transpose(-1, -2)), self.lora_B.transpose(-1, -2)
+        )
         return out + self.scaling * delta
 
 
@@ -117,7 +113,9 @@ _PEFT_LORA_RX = re.compile(
 )
 
 
-def collect_lora_state_dict(adapter_path: str | Path) -> Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]]:
+def collect_lora_state_dict(
+    adapter_path: str | Path,
+) -> Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]]:
     """Read a PEFT-saved LoRA adapter and return {(layer, module): (A, B)}.
 
     Accepts either a directory containing `adapter_model.safetensors`/`adapter_model.bin`,
@@ -133,6 +131,7 @@ def collect_lora_state_dict(adapter_path: str | Path) -> Dict[Tuple[int, str], T
             raise FileNotFoundError(f"no adapter weights in {p}")
     if p.suffix == ".safetensors":
         from safetensors.torch import load_file
+
         sd = load_file(str(p))
     else:
         sd = torch.load(p, map_location="cpu", weights_only=True)
@@ -146,7 +145,7 @@ def collect_lora_state_dict(adapter_path: str | Path) -> Dict[Tuple[int, str], T
 
     out: Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]] = {}
     seen_pairs = {(l, m) for (l, m, _) in parsed}
-    for (l, m) in seen_pairs:
+    for l, m in seen_pairs:
         A = parsed.get((l, m, "A"))
         B = parsed.get((l, m, "B"))
         if A is None or B is None:
@@ -163,13 +162,16 @@ def collect_lora_state_dict(adapter_path: str | Path) -> Dict[Tuple[int, str], T
 # The original export hard-coded `self_attn`, which silently produced unusable
 # keys for gate/up/down_proj.
 _MODULE_PARENT = {
-    "q_proj": "self_attn", "k_proj": "self_attn",
-    "v_proj": "self_attn", "o_proj": "self_attn",
-    "gate_proj": "mlp", "up_proj": "mlp", "down_proj": "mlp",
+    "q_proj": "self_attn",
+    "k_proj": "self_attn",
+    "v_proj": "self_attn",
+    "o_proj": "self_attn",
+    "gate_proj": "mlp",
+    "up_proj": "mlp",
+    "down_proj": "mlp",
 }
 
-ALL_LINEAR_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
-                      "gate_proj", "up_proj", "down_proj"]
+ALL_LINEAR_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 
 def module_parent(module: str) -> str:
@@ -177,8 +179,9 @@ def module_parent(module: str) -> str:
     try:
         return _MODULE_PARENT[module]
     except KeyError:
-        raise KeyError(f"unknown LoRA target module {module!r}; "
-                       f"extend t2l.lora_target._MODULE_PARENT") from None
+        raise KeyError(
+            f"unknown LoRA target module {module!r}; " f"extend t2l.lora_target._MODULE_PARENT"
+        ) from None
 
 
 def peft_key_prefix(layer: int, module: str) -> str:

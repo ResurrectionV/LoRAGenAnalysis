@@ -1,13 +1,5 @@
-"""Datasets for T2L training.
+"""Datasets for T2L training."""
 
-Recon-mode (`TaskLoRADataset`):
-    one row per (task, layer, module) → (description, layer_idx, module_name, A, B).
-    Trains hypernet to regress to per-task LoRA targets.
-
-SFT-mode (`TaskSFTDataset`):
-    one row per (task, example) → (description, input_ids, labels).
-    Trains hypernet end-to-end through the frozen base LLM via next-token CE.
-"""
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -27,11 +19,12 @@ class TaskLoRADataset(Dataset):
       - `tasks`: list[ {"task_id": str, "description": str, "lora": {(l,m): (A,B)}} ]
         loaded from disk by `extract_loras.py`.
     """
+
     def __init__(self, tasks: List[dict]):
         self.tasks = tasks
         self.index: List[Tuple[int, int, str]] = []
         for ti, t in enumerate(tasks):
-            for (l, m) in t["lora"]:
+            for l, m in t["lora"]:
                 self.index.append((ti, l, m))
 
     def __len__(self) -> int:
@@ -65,8 +58,9 @@ def collate_recon(batch: List[dict]) -> dict:
     per_module: dict[str, dict] = {}
     for b in batch:
         m = b["module"]
-        d = per_module.setdefault(m, {"task_id": [], "description": [],
-                                       "layer_idx": [], "A": [], "B": []})
+        d = per_module.setdefault(
+            m, {"task_id": [], "description": [], "layer_idx": [], "A": [], "B": []}
+        )
         d["task_id"].append(b["task_id"])
         d["description"].append(b["description"])
         d["layer_idx"].append(b["layer_idx"])
@@ -95,11 +89,13 @@ def load_task_pack(pack_path: str | Path) -> List[dict]:
         lora = torch.load(lora_path, map_location="cpu", weights_only=True)
         # back from string keys to tuple keys
         lora = {tuple_from_key(k): v for k, v in lora.items()}
-        out.append({
-            "task_id": t["task_id"],
-            "description": t["description"],
-            "lora": lora,
-        })
+        out.append(
+            {
+                "task_id": t["task_id"],
+                "description": t["description"],
+                "lora": lora,
+            }
+        )
     return out
 
 
@@ -122,6 +118,7 @@ class TaskSFTDataset(Dataset):
 
     `examples_jsonl` rows:  {"task_id":..., "description":..., "prompt":..., "completion":...}
     """
+
     def __init__(self, examples_jsonl: str | Path, tokenizer, max_length: int = 1024):
         self.rows: List[dict] = []
         with open(examples_jsonl) as f:
@@ -165,7 +162,9 @@ def collate_sft(batch: List[dict], pad_id: int) -> dict:
         pad = L - n
         ids.append(torch.cat([b["input_ids"], torch.full((pad,), pad_id, dtype=torch.long)]))
         labs.append(torch.cat([b["labels"], torch.full((pad,), -100, dtype=torch.long)]))
-        attn.append(torch.cat([torch.ones(n, dtype=torch.long), torch.zeros(pad, dtype=torch.long)]))
+        attn.append(
+            torch.cat([torch.ones(n, dtype=torch.long), torch.zeros(pad, dtype=torch.long)])
+        )
     return {
         "task_id": [b["task_id"] for b in batch],
         "description": [b["description"] for b in batch],
@@ -191,8 +190,14 @@ class TaskBatchSampler(Sampler):
                        across epochs, large tasks are sub-sampled.
     """
 
-    def __init__(self, task_ids: Sequence[str], batch_size: int,
-                 weighting: str = "sqrt", seed: int = 0, drop_last: bool = True):
+    def __init__(
+        self,
+        task_ids: Sequence[str],
+        batch_size: int,
+        weighting: str = "sqrt",
+        seed: int = 0,
+        drop_last: bool = True,
+    ):
         if weighting not in ("proportional", "uniform", "sqrt"):
             raise ValueError(weighting)
         self.batch_size = int(batch_size)
@@ -208,6 +213,7 @@ class TaskBatchSampler(Sampler):
         self.groups = [groups[t] for t in self.task_names]
 
         import math
+
         n_full = [len(g) // self.batch_size for g in self.groups]
         if weighting == "proportional":
             quota = n_full
@@ -228,6 +234,7 @@ class TaskBatchSampler(Sampler):
 
     def __iter__(self):
         import random
+
         rng = random.Random(self.seed * 100003 + self.epoch)
         batches: List[List[int]] = []
         for gi, g in enumerate(self.groups):
@@ -239,7 +246,7 @@ class TaskBatchSampler(Sampler):
                 pool.extend(shuffled)
             pool = pool[:need]
             for b in range(self.quota[gi]):
-                batches.append(pool[b * self.batch_size:(b + 1) * self.batch_size])
+                batches.append(pool[b * self.batch_size : (b + 1) * self.batch_size])
         rng.shuffle(batches)
         return iter(batches)
 
