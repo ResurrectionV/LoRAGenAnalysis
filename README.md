@@ -6,7 +6,6 @@ A systematic analysis of task-level and context-level LoRA generation
 
 <p align="center">
 <a href="#overview">Overview</a> ·
-<a href="#analysis-at-a-glance">Analysis at a glance</a> ·
 <a href="#repository-structure">Repository structure</a> ·
 <a href="#upstream-repositories">Upstream repositories</a>
 </p>
@@ -27,24 +26,6 @@ costs. (2) current LoRA generation methods show limited generalization to unseen
 find that training on more diverse task combinations can improve generalization to unseen
 tasks. (4) task-condition following should be taken into consideration when we evaluate LoRA
 generation.
-
-## Analysis at a glance
-
-| Setting | Method | Condition | Generator | Supervision | Base model |
-|---|---|---|---|---|---|
-| Task-level | T2L | task description | hypernetwork | downstream SFT loss | Qwen3-1.7B-Base |
-| Task-level | DnD | data samples | hypernetwork | parameter reconstruction | Qwen3-1.7B-Base |
-| Task-level | LoRAGen | task description | latent diffusion | weight-space supervision | Qwen3-1.7B-Base |
-| Context-level | Generative Adapter | context | fast-weight generator | pretraining + instruction fine-tuning | Mistral-7B-Instruct-v0.2 |
-| Context-level | SHINE | context | hypernetwork | pretraining + instruction fine-tuning | Qwen3-8B |
-
-| Setting | Data | Baselines | Metric |
-|---|---|---|---|
-| Task-level, seen tasks | GSM8K, MATH, MathQA, ART, PIQA, ECQA, e-SNLI, CommonGen, KodCode (12 subsets) | Base, task-specific SFT, 5-shot ICL | Accuracy, ROUGE-L, Pass@1 |
-| Task-level, unseen tasks | Super-Natural Instructions (220 training, 24 validation, 36 unseen tasks), ten unseen benchmarks | Base, task-specific SFT, 5-shot ICL | Exact match, Accuracy, Pass@1 |
-| Training-task density | tasks built from combinations of eight DBpedia classes, 20 unseen tasks | task-specific SFT, nearest training LoRA, mean of training LoRAs | Balanced accuracy, exact combination success |
-| Context-level | SQuAD (single-hop), MuSiQue (multi-hop), SQuAD-N (long-context) | In-Context, RAG, context distillation | Answer F1 |
-| Efficiency | SNI (task level), SQuAD contexts (context level) | task-specific SFT, context distillation, In-Context, KV cache | FLOPs, TTFT, storage, peak GPU memory |
 
 ## Installation
 
