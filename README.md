@@ -55,7 +55,7 @@ pip install torch transformers peft accelerate bitsandbytes vllm
 ```
 
 Third-party code is not copied into this repository. Clone the
-[upstream repositories](#upstream-repositories) at the listed commits and point `T2L_REPO`,
+[upstream repositories](#upstream-repositories) and point `T2L_REPO`,
 `LORAGEN_REPO`, `DND_REPO`, and `SHINE_REPO` to them. No data, weights, logs, or results are
 included.
 
@@ -99,10 +99,10 @@ code with pytest and should be run in a sandbox.
 
 ## Upstream repositories
 
-| Method | Repository | Commit | Needed for |
-|---|---|---|---|
-| T2L | https://github.com/SakanaAI/text-to-lora | `8ba7749` | SNI task descriptions, benchmark harness (the hypernetwork is re-implemented in `task_level/t2l`) |
-| LoRAGen | https://github.com/tsinghua-fib-lab/LoRAGen | `911a738` | MoE decoder head |
-| DnD | https://github.com/jerryliang24/Drag-and-Drop-LLMs | `0310b89` | model classes |
-| SHINE | https://github.com/MuLabPKU/SHINE | `5c3b00b` | model, released checkpoint |
-| Generative Adapter | https://github.com/chentong0/generative-adapter | `1fb05e3` | model, released Mistral-7B checkpoint, F1 / EM |
+| Method | Repository |
+|---|---|
+| T2L | https://github.com/SakanaAI/text-to-lora |
+| LoRAGen | https://github.com/tsinghua-fib-lab/LoRAGen |
+| DnD | https://github.com/jerryliang24/Drag-and-Drop-LLMs |
+| SHINE | https://github.com/MuLabPKU/SHINE |
+| Generative Adapter | https://github.com/chentong0/generative-adapter |
