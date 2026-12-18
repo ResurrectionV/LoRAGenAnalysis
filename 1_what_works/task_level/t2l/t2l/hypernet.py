@@ -19,13 +19,13 @@ class T2LConfig:
     depth: int = 4
     d_layer_emb: int = 64
     d_module_emb: int = 64
-    head_bottleneck: int = 32  # hidden → bottleneck → r·(d_in+d_out)  ⇒ keeps head params small
+    head_bottleneck: int = 32  # hidden -> bottleneck -> r*(d_in+d_out)  => keeps head params small
     dropout: float = 0.0
-    init_scale: float = 0.02  # init std of output head; small ⇒ generated LoRA starts near 0
+    init_scale: float = 0.02  # init std of output head; small => generated LoRA starts near 0
 
 
 # Tuned to roughly match paper sizes (T2L-S ~5M / T2L-M ~34M / T2L-L ~55M)
-# under Mistral-7B q_proj+v_proj rank-8 (target adapter ≈ 3.4M).
+# under Mistral-7B q_proj+v_proj rank-8 (target adapter ~3.4M).
 _VARIANTS = {
     "S": dict(hidden=256, depth=2, head_bottleneck=32, d_layer_emb=32, d_module_emb=32),
     "M": dict(hidden=512, depth=4, head_bottleneck=256, d_layer_emb=64, d_module_emb=64),
@@ -49,8 +49,8 @@ class _ResMLPBlock(nn.Module):
 class T2LHypernet(nn.Module):
     """T2L core hypernetwork.
 
-    .forward(text_emb, layer_idx, module)  → (A, B) for one (layer, module) slot
-    .generate_all(text_emb)                → dict[(layer, module)] -> (A, B) for the whole adapter
+    .forward(text_emb, layer_idx, module)  -> (A, B) for one (layer, module) slot
+    .generate_all(text_emb)                -> dict[(layer, module)] -> (A, B) for the whole adapter
     """
 
     def __init__(self, cfg: T2LConfig):
@@ -69,9 +69,9 @@ class T2LHypernet(nn.Module):
         )
         self.norm_out = nn.LayerNorm(cfg.hidden)
 
-        # Per-module output head: hidden → bottleneck → r·(d_in + d_out)
+        # Per-module output head: hidden -> bottleneck -> r*(d_in + d_out)
         # The bottleneck factorisation keeps head params small even though the
-        # per-module output dim r·(d_in+d_out) is huge for d≈4096 LLMs.
+        # per-module output dim r*(d_in+d_out) is huge for d~4096 LLMs.
         self.heads = nn.ModuleDict(
             {
                 m: nn.Sequential(
@@ -82,7 +82,7 @@ class T2LHypernet(nn.Module):
                 for m, (d_in, d_out) in cfg.module_dims.items()
             }
         )
-        # Small init on the final layer ⇒ A,B start ≈ 0 ⇒ generated LoRA ≈ no perturbation
+        # Small init on the final layer => A,B start ~0 => generated LoRA ~no perturbation
         for h in self.heads.values():
             nn.init.normal_(h[-1].weight, std=cfg.init_scale)
             nn.init.zeros_(h[-1].bias)
@@ -130,7 +130,7 @@ class T2LHypernet(nn.Module):
 
         Two changes, both standard PEFT `init_lora_weights=True` behaviour:
           * the B half of every output head is zeroed  -> delta == 0 at init
-            (gradients still flow: dL/dB is proportional to A·x, which is non-zero)
+            (gradients still flow: dL/dB is proportional to A*x, which is non-zero)
           * the A half is rescaled so generated A entries have std 1/sqrt(d_in),
             matching PEFT's Kaiming-uniform init for lora_A.
 
@@ -165,7 +165,7 @@ class T2LHypernet(nn.Module):
     ) -> Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]]:
         """Generate all (layer, module) LoRA blocks for one text embedding.
 
-        text_emb: [d_text]  → returns dict {(l, m): (A[r×d_in], B[d_out×r])}.
+        text_emb: [d_text]  -> returns dict {(l, m): (A[rxd_in], B[d_outxr])}.
         """
         assert text_emb.dim() == 1, "use a single task at a time"
         out: Dict[Tuple[int, str], Tuple[torch.Tensor, torch.Tensor]] = {}

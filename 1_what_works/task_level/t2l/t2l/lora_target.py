@@ -63,7 +63,7 @@ class _LoRAWrappedLinear(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         out = self.base(x)
-        # x: [..., d_in]  →  x @ A^T : [..., r]  →  ... @ B^T : [..., d_out]
+        # x: [..., d_in]  ->  x @ A^T : [..., r]  ->  ... @ B^T : [..., d_out]
         delta = torch.matmul(
             torch.matmul(x, self.lora_A.transpose(-1, -2)), self.lora_B.transpose(-1, -2)
         )
@@ -79,7 +79,7 @@ def attach_generated_lora(
 ) -> Dict[Tuple[int, str], _LoRAWrappedLinear]:
     """Replace each target nn.Linear with a _LoRAWrappedLinear in-place.
 
-    Returns the mapping (layer, module) → wrapper, so a caller can later
+    Returns the mapping (layer, module) -> wrapper, so a caller can later
     update A, B (e.g. when training in SFT mode the hypernet emits new
     A, B every batch and we plug them in via .set_AB).
     """
@@ -87,7 +87,7 @@ def attach_generated_lora(
     found = _find_target_linears(model, target_modules)
     if not found:
         raise ValueError("no target linears found in model")
-    # Build (full_name → module) map so we can resolve each leaf's parent in O(1).
+    # Build (full_name -> module) map so we can resolve each leaf's parent in O(1).
     name_to_module: Dict[str, nn.Module] = dict(model.named_modules())
     full_name_of: Dict[int, str] = {id(m): n for n, m in name_to_module.items()}
     for layer_idx, leaf, lin in found:

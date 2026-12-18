@@ -45,7 +45,7 @@ class TaskLoRADataset(Dataset):
 
 
 def collate_recon(batch: List[dict]) -> dict:
-    """Group examples by module before stacking — different modules have
+    """Group examples by module before stacking - different modules have
     different (d_in, d_out) so a single torch.stack across the batch fails.
 
     Returns a dict-of-dicts:
@@ -182,10 +182,10 @@ class TaskBatchSampler(Sampler):
     batches, and the batches are emitted in random order.
 
     `weighting` controls how many batches each task contributes per epoch:
-      "proportional" - every row is used once (batches ∝ dataset size)
+      "proportional" - every row is used once (batches proportional to dataset size)
       "uniform"      - every task contributes the same number of batches
                        (T2L-native: sample a task, then sample a batch)
-      "sqrt"         - batches ∝ sqrt(dataset size); the usual multi-task
+      "sqrt"         - batches proportional to sqrt(dataset size); the usual multi-task
                        compromise. Small tasks are up-sampled with replacement
                        across epochs, large tasks are sub-sampled.
     """
