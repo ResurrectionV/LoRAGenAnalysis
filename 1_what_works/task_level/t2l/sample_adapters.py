@@ -1,6 +1,6 @@
 """Generate n LoRA adapters per task from a trained T2L checkpoint, one per held-out task description, and export them as PEFT directories.
 
-Usage: sample_adapters.py --ckpt CKPT/t2l_final.pt --out GEN_DIR --n 5 --pools_json ../pools.json
+Usage: sample_adapters.py --ckpt CKPT/t2l_final.pt --out GEN_DIR --n 10 --pools_json ../pools.json
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--n", type=int, default=5)
+    ap.add_argument("--n", type=int, default=10)
     ap.add_argument("--tasks", nargs="+", required=True)
     ap.add_argument(
         "--pools_json",
