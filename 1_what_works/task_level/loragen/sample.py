@@ -1,6 +1,6 @@
 """Generate adapters: DDPM ancestral sampling (T steps, EMA denoiser) -> VAE decoder -> PEFT dir, n per task.
 
-Usage: sample.py --run RUN_DIR --n 5 --cond mean
+Usage: sample.py --run RUN_DIR --n 10 --cond mean
 """
 
 import argparse, json, os, sys, shutil, glob, torch
@@ -10,7 +10,7 @@ from denoiser import Denoiser
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--run")
-ap.add_argument("--n", type=int, default=5)
+ap.add_argument("--n", type=int, default=10)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--cond", default="random", choices=["random", "mean"])
 ap.add_argument("--tasks", default="")
