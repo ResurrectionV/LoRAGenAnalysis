@@ -1,7 +1,7 @@
 # Condition matching on SNI
 
 Does a generated adapter depend on its condition? Generators: the SNI-trained T2L, DnD and LoRAGen of
-`1_what_works/task_level/sni` (Qwen3-1.7B-Base, rank 16, seven modules; one training run each).
+`1_what_works/task_level/sni` (Qwen3-1.7B-Base, rank 16, seven modules; three training seeds each, run this folder once per seed with `SNI_DIR=<sni dir>/seed<S>`).
 
 | file | purpose |
 |---|---|
