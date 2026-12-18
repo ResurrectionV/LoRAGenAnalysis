@@ -1,5 +1,6 @@
-README.md                                                   overview, layout, upstream repositories
+README.md                                                   overview, main results, layout, upstream repositories
 MANIFEST.txt                                                this file
+figures/*.png                                               tables and figures shown in the README
 1_what_works/task_level/README.md                           overview of the task-level pipeline and its variables
 1_what_works/task_level/pools.json                          the 20 task pools (domain, task, relative path, size)
 1_what_works/task_level/sft_pool/README.md                  pool protocol and data format

@@ -6,6 +6,7 @@ A systematic analysis of task-level and context-level LoRA generation
 
 <p align="center">
 <a href="#overview">Overview</a> ·
+<a href="#analysis-at-a-glance">Analysis at a glance</a> ·
 <a href="#repository-structure">Repository structure</a> ·
 <a href="#upstream-repositories">Upstream repositories</a>
 </p>
@@ -26,6 +27,38 @@ costs. (2) current LoRA generation methods show limited generalization to unseen
 find that training on more diverse task combinations can improve generalization to unseen
 tasks. (4) task-condition following should be taken into consideration when we evaluate LoRA
 generation.
+
+## Analysis at a glance
+
+<p align="center">
+<img src="figures/seen_tasks.png" alt="Task-level generation on seen tasks" width="100%">
+<br>
+<em>Task-level LoRA generation on 20 seen tasks (Qwen3-1.7B-Base).</em>
+</p>
+
+<p align="center">
+<img src="figures/task_efficiency.png" alt="Task-level efficiency" width="60%">
+<br>
+<em>Task-level adaptation efficiency.</em>
+</p>
+
+<p align="center">
+<img src="figures/context_efficiency.png" alt="Context-level efficiency" width="100%">
+<br>
+<em>Context-level adaptation efficiency with SHINE on Qwen3-8B.</em>
+</p>
+
+<p align="center">
+<img src="figures/unseen_tasks.png" alt="Generalization to unseen tasks" width="100%">
+<br>
+<em>Generalization to unseen tasks.</em>
+</p>
+
+<p align="center">
+<img src="figures/condition_following.png" alt="Task-condition following" width="60%">
+<br>
+<em>Effect of conditioning inputs on unseen-task performance.</em>
+</p>
 
 ## Installation
 
