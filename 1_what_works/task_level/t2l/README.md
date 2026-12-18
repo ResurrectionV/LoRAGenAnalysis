@@ -15,5 +15,5 @@ extended to rank-16 LoRA on all seven linear modules of Qwen3-1.7B-Base. No upst
 Settings
 - T2L-M, text encoder `Alibaba-NLP/gte-large-en-v1.5`, AdamW lr 1e-4, 200 warm-up steps then cosine, batch 8 (one task per batch), square-root task weighting, gradient clipping 1.0, 30,000 steps, seeds 0 / 1 / 2.
 - The generated adapter is zero at initialisation (B head zeroed, A head rescaled).
-- Descriptions: 30 per task in `../task_descriptions.json`; 20 for training, 10 held out. Generation uses the 10 held-out descriptions per task, one adapter each, for every training seed; results are mean and std over 3 seeds x 10 adapters.
+- Descriptions: 50 per task in `../task_descriptions.json`; 30 for training, 10 for validation, 10 held out. Generation uses the 10 held-out descriptions per task, one adapter each, for every training seed; results are mean and std over 3 seeds x 10 adapters.
 - The SNI-trained variant (`../sni/`) uses the same trainer with lr 3e-5 and max length 1024.

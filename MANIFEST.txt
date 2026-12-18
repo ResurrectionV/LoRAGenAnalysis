@@ -2,7 +2,7 @@ README.md                                                   overview, methods an
 MANIFEST.txt                                                this file
 1_what_works/task_level/README.md                           overview of the task-level pipeline and its variables
 1_what_works/task_level/pools.json                          the 20 task pools (domain, task, relative path, size)
-1_what_works/task_level/task_descriptions.json              30 descriptions per task (20 training / 10 held out)
+1_what_works/task_level/task_descriptions.json              50 descriptions per task (30 training / 10 validation / 10 held out)
 1_what_works/task_level/sft_pool/README.md                  pool protocol and data format
 1_what_works/task_level/sft_pool/build_kodcode_data.py      KodCode-V1 -> 12 subset tasks, seed-problem-level split, SFT rows
 1_what_works/task_level/sft_pool/sample_rft_mathqa.py       MathQA training solutions by rejection sampling from the base model

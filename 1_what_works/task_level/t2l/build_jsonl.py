@@ -1,4 +1,4 @@
-"""T2L training rows for the 20 tasks: up to CAP SFT rows per task, each paired with one of the task's 20 training descriptions drawn at random."""
+"""T2L training rows for the 20 tasks: up to CAP SFT rows per task, each paired with one of the task's 30 training descriptions drawn at random."""
 
 import json, os, random, sys, pandas as pd
 from transformers import AutoTokenizer
