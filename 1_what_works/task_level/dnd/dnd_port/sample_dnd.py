@@ -1,6 +1,6 @@
 """Generate n adapters per task with a trained DnD checkpoint.
 
-Usage: python -m dnd_port.sample_dnd --ckpt CKPT.pt --pools_json POOLS.json --specs SPECS.json --out GEN_DIR --n 5
+Usage: python -m dnd_port.sample_dnd --ckpt CKPT.pt --pools_json POOLS.json --specs SPECS.json --out GEN_DIR --n 10
 """
 
 import argparse, os, sys, json, random, shutil, glob, torch, pandas as pd, safetensors.torch as sft
@@ -13,7 +13,7 @@ ap.add_argument("--ckpt", required=True)
 ap.add_argument("--pools_json", required=True)
 ap.add_argument("--specs", required=True)
 ap.add_argument("--out", required=True)
-ap.add_argument("--n", type=int, default=5)
+ap.add_argument("--n", type=int, default=10)
 ap.add_argument(
     "--tasks", default="", help="json pool list to generate for (default: all of --pools_json)"
 )
