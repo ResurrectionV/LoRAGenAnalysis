@@ -1,4 +1,4 @@
-README.md                                                   overview, methods and settings, layout, paper item -> folder, upstream repositories
+README.md                                                   overview, methods and settings, layout, upstream repositories
 MANIFEST.txt                                                this file
 1_what_works/task_level/README.md                           overview of the task-level pipeline and its variables
 1_what_works/task_level/pools.json                          the 20 task pools (domain, task, relative path, size)

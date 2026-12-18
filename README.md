@@ -8,7 +8,6 @@ A systematic analysis of task-level and context-level LoRA generation
 <a href="#overview">Overview</a> ·
 <a href="#analysis-at-a-glance">Analysis at a glance</a> ·
 <a href="#repository-structure">Repository structure</a> ·
-<a href="#reproducing-the-experiments">Reproducing the experiments</a> ·
 <a href="#upstream-repositories">Upstream repositories</a>
 </p>
 
@@ -78,24 +77,6 @@ included.
 
 Each folder has its own README with the files, settings, and order of the steps. `MANIFEST.txt`
 lists every file.
-
-## Reproducing the experiments
-
-| Paper | Folder | Entry point |
-|---|---|---|
-| Table 1, Table 7: task-level generation on seen tasks | `1_what_works/task_level/{sft_pool,t2l,loragen,dnd,eval}` | `sft_pool/run_pool.sh <task>` → `t2l/run.sh`, `loragen/run.sh`, `dnd/run.sh` → `eval/run_eval.sh <task>` |
-| Table 2: generalization to unseen tasks | `1_what_works/task_level/sni` | `run.sh` |
-| Figures 1–2: context-level generation | `1_what_works/context_level` | `run.sh` |
-| Figure 3: task-level efficiency | `1_what_works/efficiency` | `measure_flops.sh` → `plot_taskscale.py` |
-| Figures 4, 10: context-level efficiency | `1_what_works/efficiency` | `eff_len.py` → `plot_context_efficiency.py` |
-| Figure 5: training-task density | `2_whats_next/dbpedia` | `run.sh` |
-| Figures 6–7: task-condition following | `2_whats_next/condition_matching` | see the folder README |
-| Figure 8: Generative Adapter on Qwen3-8B | `1_what_works/context_level/ga_qwen` | `pretrain_qwen8b.sh` |
-
-Paths are command-line arguments or environment variables with relative defaults (`DATA_DIR`,
-`POOL_DIR`, `RUN_DIR`, `OUT_DIR`, `BASE_MODEL`, `*_REPO`). Decoding is greedy everywhere.
-Evaluation uses vLLM with LoRA adapters in PEFT format. KodCode evaluation executes generated
-code with pytest and should be run in a sandbox.
 
 ## Upstream repositories
 
