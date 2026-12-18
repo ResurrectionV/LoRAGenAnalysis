@@ -12,6 +12,9 @@ from sni_common import SNI_DIR as W, read_list as rd
 
 M = (sys.argv[1] if len(sys.argv) > 1 else "dnd,t2l,loragen").split(",")
 U, V, S = rd("unseen36"), rd("val24"), rd("train220")
+# 40 training tasks of the seen-task matrix (random.Random(0), stratified over the SNI categories)
+S40 = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "seen40.txt")) if l.strip()]
+assert len(S40) == 40 and set(S40) <= set(S)
 gp = lambda m, t, i: f"{W}/gen/{m}/{t}/" + (f"sample{i+1}" if m.startswith("t2l") else f"g{i}")
 J = []
 
@@ -37,6 +40,12 @@ for m in M:
             add(f"sni_cross/{m}/c{i}/{t}", gp(m, t, i), [f"sni:{x}" for x in U])
 for t in U:
     add(f"sni_cross/sft/c0/{t}", f"{W}/bank/lora/{t}", [f"sni:{x}" for x in U])
+# 40 x 40 matrix on seen tasks: the adapter of training task s (SFT: its own LoRA; generators: first
+# condition) evaluated on all 40 tasks
+for s in S40:
+    add(f"sni_cross_seen/sft/{s}", f"{W}/bank/lora/{s}", [f"sni:{x}" for x in S40])
+    for m in M:
+        add(f"sni_cross_seen/{m}/{s}", gp(m, s, 0), [f"sni:{x}" for x in S40])
 json.dump(J, open(f"{W}/prep/evaljobs_main.json", "w"))
 print(len(J), "jobs")
 json.dump(

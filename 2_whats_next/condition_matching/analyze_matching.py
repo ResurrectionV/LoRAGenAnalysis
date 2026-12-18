@@ -1,4 +1,5 @@
-"""Condition-adapter matching on the 36 unseen SNI tasks, from the result files of eval_engine.py.
+"""Condition-adapter matching on the 36 unseen SNI tasks and the 40 x 40 matrix on seen tasks, from the
+result files of eval_engine.py.
 
 Usage: analyze_matching.py [GENERATORS=dnd,t2l,loragen]
 """
@@ -13,6 +14,7 @@ from sni_common import SNI_DIR as W, read_list as rd
 
 E = f"{W}/eval"
 U = rd("unseen36")
+S40 = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "seen40.txt")) if l.strip()]
 M = (sys.argv[1] if len(sys.argv) > 1 else "dnd,t2l,loragen").split(",")
 _c = {}
 
@@ -165,5 +167,27 @@ for m in M + ["sft"]:
         f"matched - mismatched {d[0]:+.2f} [{d[1]:+.2f}, {d[2]:+.2f}] | diagonal = column max "
         f"{100 * r['diag_is_column_max']:.1f}% | mean rank {r['diag_mean_rank']:.2f} (chance "
         f"{r['chance_rank']:.1f})"
+    )
+
+# 40 x 40 matrix on seen tasks: row = task whose adapter is used, column = task it is evaluated on
+R["seen40"] = {"tasks": S40}
+n = len(S40)
+for m in ["sft"] + M:
+    X = np.array([[mn(f"sni_cross_seen/{m}/{s}", f"sni:{t}") for t in S40] for s in S40], float)
+    if np.isnan(X).any():
+        continue
+    best = float(np.mean(X.argmax(0) == np.arange(n)))
+    rank = float(np.mean([(X[:, j] > X[j, j]).sum() + 1 for j in range(n)]))
+    R["seen40"][m] = dict(
+        matrix=X.tolist(),
+        matched=float(np.diag(X).mean()),
+        mismatched=float(X[~np.eye(n, dtype=bool)].mean()),
+        diag_is_column_max=best,
+        diag_mean_rank=rank,
+    )
+    print(
+        f"seen40 {m:8s} matched {R['seen40'][m]['matched']:.2f} | mismatched "
+        f"{R['seen40'][m]['mismatched']:.2f} | diagonal = column max {100 * best:.1f}% | "
+        f"mean rank {rank:.1f} of {n}"
     )
 json.dump(R, open(f"{W}/matching_results.json", "w"), indent=1)

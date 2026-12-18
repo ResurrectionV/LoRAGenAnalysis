@@ -99,17 +99,19 @@ fin(ax)
 fig.legend(loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.04), **{**LEG, "labelspacing": 0.25})
 save(fig, OUT + "_condition_fidelity")
 
-# 2 ---- 36 x 36 cross-condition matrices
-fig, axs = plt.subplots(1, 4, figsize=(7.6, 2.15))
-for ax, m, t in zip(axs, M, "abcd"):
-    X = np.array(S4[KEY[m]]["matrix"], float)
+# 2 ---- 40 x 40 cross-task matrices on seen tasks
+S40 = S4["seen40"]
+P = [m for m in ("SFT", "T2L", "DnD") if KEY[m] in S40]
+fig, axs = plt.subplots(1, len(P), figsize=(1.9 * len(P), 2.15))
+axs = np.atleast_1d(axs)
+for ax, m, t in zip(axs, P, "abcd"):
+    X = np.array(S40[KEY[m]]["matrix"], float)
     im = ax.imshow(X, cmap="Blues", vmin=0, vmax=100, aspect="equal")
     ax.set_xticks([])
     ax.set_yticks([])
     ax.set_title(f"({t}) {m}", fontsize=9.2, pad=3)
-    ax.set_xlabel(f"diagonal best: {100 * S4[KEY[m]]['diag_is_column_max']:.1f}%", fontsize=7.4)
+    ax.set_xlabel(f"diagonal best: {100 * S40[KEY[m]]['diag_is_column_max']:.1f}%", fontsize=7.4)
 axs[0].set_ylabel("Condition task")
-fig.text(0.47, 0.04, "Columns: evaluation task (36 unseen SNI tasks)", ha="center", fontsize=8.5)
 cb = fig.colorbar(im, ax=axs, fraction=0.012, pad=0.012)
 cb.set_label("Score (%)")
 cb.ax.tick_params(length=2)

@@ -96,7 +96,8 @@ MANIFEST.txt                                                this file
 2_whats_next/condition_matching/README.md                   experiment definition and order
 2_whats_next/condition_matching/build_gen_jobs.py           matched and uninformative conditions
 2_whats_next/condition_matching/gen_batched.py              batched generation for T2L / LoRAGen / DnD
-2_whats_next/condition_matching/build_eval_jobs.py          evaluation jobs incl. the 36 x 36 cross-condition matrix
+2_whats_next/condition_matching/seen40.txt                  the 40 training tasks of the cross-task matrix
+2_whats_next/condition_matching/build_eval_jobs.py          evaluation jobs incl. the 40 x 40 cross-task matrix on seen tasks
 2_whats_next/condition_matching/analyze_matching.py         matched / mismatched / uninformative statistics, Flip IoU, agreement
 2_whats_next/condition_matching/plot_condition_matching.py  bar figure and matrix figure
 2_whats_next/flip_iou/README.md                             definitions, files, order
