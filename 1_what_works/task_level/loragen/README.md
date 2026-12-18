@@ -15,6 +15,6 @@ The upstream stage-1 code is written for rank-8 LoRA on q/v with one LoRA per ta
 | `run.sh` | all steps in order |
 
 Settings
-- VAE (release values): latent 64, encoder hidden 128, MoE decoder with 4 experts, top-1, hidden 256, router temperature 1.5 -> 1.2; Adam lr 1.115e-3, betas (0.5, 0.9); loss = direction + 2 x spectral + 1e-6 KL + 1e-5 MoE balance; 30 epochs; 10% of each pool held out for validation; seeds 0 / 1 / 2.
+- VAE (release values): latent 64, encoder hidden 128, MoE decoder with 4 experts, top-1, hidden 256, router temperature 1.5 -> 1.2; Adam lr 1.5e-3, betas (0.5, 0.9); loss = direction + 2 x spectral + 1e-6 KL + 1e-5 MoE balance; 30 epochs; 10% of each pool held out for validation; seeds 0 / 1 / 2.
 - Diffusion: v-prediction, T = 500, linear betas, EMA 0.995, batch 64, x0 clamped to +-4 when sampling. Denoiser d_model 256, 6 layers, lr 3e-4, 40,000 steps (the release values d_model 64, 4 layers, lr 8e-5, 10,010 steps did not fit the 20-pool latents).
 - Conditioning as in the release: mean embedding of the task's descriptions (training: the 30 training descriptions; generation: the 10 held-out ones). The 10 adapters per task and training seed differ by the sampling noise.
