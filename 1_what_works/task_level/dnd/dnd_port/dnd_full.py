@@ -110,6 +110,17 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--batch_size", type=int, default=4)
     ap.add_argument("--total_steps", type=int, default=8000)
+    ap.add_argument(
+        "--epochs", type=int, default=0, help="if > 0: train for this many passes over the adapters"
+    )
+    ap.add_argument(
+        "--val_every",
+        type=int,
+        default=0,
+        help="if > 0: reconstruction loss on held-out condition batches every this many steps; "
+        "the best checkpoint is written to dndfull_best.pt",
+    )
+    ap.add_argument("--val_batches", type=int, default=10, help="held-out batches per task")
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--wd", type=float, default=0.1)
     ap.add_argument("--clip", type=float, default=1.0)
@@ -154,6 +165,22 @@ def main():
                 pd.read_parquet(pq)[col].dropna().astype(str).tolist(),
             )
         )
+    # held-out condition batches: the last 10% of every task's prompts are never drawn in training
+    val = []
+    if a.val_every:
+        vr = random.Random(1234)
+        for ti, (paths, prompts) in enumerate(specs):
+            nv = len(prompts) // 10
+            if nv < 1:
+                continue
+            held, specs[ti] = prompts[-nv:], (paths, prompts[:-nv])
+            for b in range(a.val_batches):
+                val.append(
+                    (
+                        paths[b * len(paths) // a.val_batches],
+                        [held[vr.randrange(nv)] for _ in range(NUM_TEXTS)],
+                    )
+                )
     ds = MultiPoolDataset(specs, tk, tt, a.max_text_len, seed=a.seed)
     MAIN and print(
         f"T={T} grid=({H},{TOKEN_W}) | {len(specs)} tasks, {len(ds.paths)} adapters", flush=True
@@ -195,6 +222,49 @@ def main():
         drop_last=True,
     )
     model, opt, dl = acc.prepare(model, opt, dl)
+    if a.epochs:
+        a.total_steps = a.epochs * -(-len(ds.paths) // (a.batch_size * acc.num_processes))
+        MAIN and print(f"{a.epochs} epochs = {a.total_steps} steps", flush=True)
+
+    def blob(step):
+        return {
+            "model": acc.unwrap_model(model).state_dict(),
+            "step": step,
+            "features": feats,
+            "token_h": H,
+            "T": T,
+        }
+
+    @torch.no_grad()
+    def validate():
+        m = acc.unwrap_model(model)
+        m.eval()
+        tot = 0.0
+        for path, txt in val:
+            tok = lora_tokens(path, tk).unsqueeze(0).to(dev)
+            enc = tt(
+                txt,
+                padding="max_length",
+                truncation=True,
+                max_length=a.max_text_len,
+                return_tensors="pt",
+            )
+            cond = {
+                "input_ids": enc["input_ids"].unsqueeze(0).to(dev),
+                "attention_mask": enc["attention_mask"].unsqueeze(0).to(dev),
+            }
+            with acc.autocast():
+                tot += m(
+                    source=None,
+                    mask=~torch.isnan(tok),
+                    condition=cond,
+                    target=torch.nan_to_num(tok, nan=0.0),
+                    noise_enhance=0.0,
+                ).item()
+        m.train()
+        return tot / len(val)
+
+    best = float("inf")
     if MAIN:
         json.dump({k: str(v) for k, v in vars(a).items()}, open(out / "args.json", "w"), indent=1)
 
@@ -227,17 +297,14 @@ def main():
             )
             run = 0.0
             t0 = time.time()
+        if val and MAIN and (step % a.val_every == 0 or step >= a.total_steps):
+            v = validate()
+            print(f"  step {step:>6d}  val={v:.5f}" + ("  *" if v < best else ""), flush=True)
+            if v < best:
+                best = v
+                torch.save({**blob(step), "val_loss": v}, out / "dndfull_best.pt")
         if (step % a.save_every == 0 or step >= a.total_steps) and MAIN:
-            torch.save(
-                {
-                    "model": acc.unwrap_model(model).state_dict(),
-                    "step": step,
-                    "features": feats,
-                    "token_h": H,
-                    "T": T,
-                },
-                out / f"dndfull_step{step:06d}.pt",
-            )
+            torch.save(blob(step), out / f"dndfull_step{step:06d}.pt")
         if step >= a.total_steps:
             break
     MAIN and print("done", flush=True)
