@@ -19,4 +19,4 @@ Common variables: `BASE_MODEL`, `DATA_DIR` (task data), `POOL_DIR` (pools), `RUN
 Before running, replace the relative `path` entries of `pools.json` by the location of the pools (or run from the directory that contains `pools/`).
 
 Conditions used for generation: T2L one held-out description per adapter; LoRAGen the mean embedding of the held-out
-descriptions; DnD 128 unlabeled task prompts. Five adapters per task and generator; tables report mean and std over them.
+descriptions; DnD 128 unlabeled task prompts. Three training seeds per generator and ten adapters per task and seed; tables report mean and std over them.
