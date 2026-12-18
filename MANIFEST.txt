@@ -1,5 +1,6 @@
-README.md                                                   overview, main results, layout, upstream repositories
+README.md                                                   overview, main results, layout, acknowledgements, license
 MANIFEST.txt                                                this file
+LICENSE                                                     MIT license
 figures/*.png                                               tables and figures shown in the README
 1_what_works/task_level/README.md                           overview of the task-level pipeline and its variables
 1_what_works/task_level/pools.json                          the 20 task pools (domain, task, relative path, size)

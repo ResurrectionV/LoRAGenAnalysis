@@ -8,7 +8,8 @@ A systematic analysis of task-level and context-level LoRA generation
 <a href="#overview">Overview</a> ·
 <a href="#analysis-at-a-glance">Analysis at a glance</a> ·
 <a href="#repository-structure">Repository structure</a> ·
-<a href="#upstream-repositories">Upstream repositories</a>
+<a href="#acknowledgements">Acknowledgements</a> ·
+<a href="#license">License</a>
 </p>
 
 ## Overview
@@ -68,7 +69,7 @@ pip install torch transformers peft accelerate bitsandbytes vllm
 ```
 
 Third-party code is not copied into this repository. Clone the
-[upstream repositories](#upstream-repositories) and point `T2L_REPO`,
+[official repositories](#acknowledgements) and point `T2L_REPO`,
 `LORAGEN_REPO`, `DND_REPO`, and `SHINE_REPO` to them. No data, weights, logs, or results are
 included.
 
@@ -92,7 +93,10 @@ included.
 Each folder has its own README with the files, settings, and order of the steps. `MANIFEST.txt`
 lists every file.
 
-## Upstream repositories
+## Acknowledgements
+
+This repository builds on the official implementations of the methods below. We thank their
+authors for releasing the code.
 
 | Method | Repository |
 |---|---|
@@ -101,3 +105,8 @@ lists every file.
 | DnD | https://github.com/jerryliang24/Drag-and-Drop-LLMs |
 | SHINE | https://github.com/MuLabPKU/SHINE |
 | Generative Adapter | https://github.com/chentong0/generative-adapter |
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The third-party
+repositories listed above remain subject to their own licenses.
