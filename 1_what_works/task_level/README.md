@@ -6,7 +6,7 @@ Base model `Qwen/Qwen3-1.7B-Base`; every adapter is rank 16, alpha 32, on q/k/v/
 | folder / file | purpose |
 |---|---|
 | `pools.json` | the 20 pools: GSM8K, MATH, MathQA, ART, PIQA, ECQA, e-SNLI, CommonGen, 12 KodCode subsets (`path` relative to `POOL_DIR`) |
-| `task_descriptions.json` | 50 natural-language descriptions per task (30 for training, 10 for validation, 10 held out) |
+| `task_descriptions.json` | not included; `{task: {"train": [...], "val": [...], "test": [...]}}` with 50 natural-language descriptions per task (30 for training, 10 for validation, 10 held out), passed as `PROMPTS_JSON` |
 | `sft_pool/` | task data and the two-stage SFT that builds a pool of 100 adapters per task |
 | `t2l/`, `loragen/`, `dnd/` | training and generation for each generator (`run.sh` in each) |
 | `eval/` | evaluation of Base, SFT, ICL and generated adapters per task family |
