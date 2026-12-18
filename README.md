@@ -33,7 +33,7 @@ generation.
 <p align="center">
 <img src="figures/seen_tasks.png" alt="Task-level generation on seen tasks" width="100%">
 <br>
-<em>Task-level LoRA generation on 20 seen tasks (Qwen3-1.7B-Base).</em>
+<em>Task-level LoRA generation on Qwen3-1.7B-Base across 20 seen tasks.</em>
 </p>
 
 <p align="center">
