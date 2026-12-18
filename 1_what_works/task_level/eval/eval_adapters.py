@@ -35,11 +35,13 @@ llm = LLM(
 )
 sp = SamplingParams(temperature=0.0, max_tokens=T.max_tokens)
 
-name = (
-    lambda d: (a.tag or os.path.basename(os.path.dirname(d.rstrip("/"))))
-    + "/"
-    + os.path.basename(d.rstrip("/"))
-)
+def name(d):
+    parts = d.rstrip("/").split("/")
+    seed = [p for p in parts if p.startswith("seed")]  # .../seed<S>/generated/<task>/g<i>
+    leaf = (seed[-1] + "_" if seed else "") + parts[-1]
+    return (a.tag or os.path.basename(os.path.dirname(d.rstrip("/")))) + "/" + leaf
+
+
 runs = ([] if a.no_base else [("base", None)]) + [(name(d), d) for d in a.adapters]
 res = {}
 for i, (nm, path) in enumerate(runs):

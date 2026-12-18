@@ -20,7 +20,7 @@ Decoding: vLLM, greedy, bf16, chat template with system = task instruction and u
 
 Rows
 - Base: zero-shot base model. SFT: 25 members of the task's pool are evaluated (every 4th collected step); the best one is reported.
-- DnD / T2L / LoRAGen: mean and std over the 5 generated adapters per task.
+- DnD / T2L / LoRAGen: mean and std over 3 training seeds x 10 generated adapters per task.
 - ICL: plain-text 5-shot prompt, demonstrations drawn from the SFT training rows with seeds 0-9, mean and std over the 10 sets.
 - KodCode column = mean over the 12 subsets; Avg. = mean over the nine columns.
 - Requirements: `vllm`, `pycocoevalcap` (needs Java for the PTB tokenizer), `pytest`. Generated code is executed locally; use a sandbox.
