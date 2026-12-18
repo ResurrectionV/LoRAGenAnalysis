@@ -16,8 +16,8 @@ python retrieve.py --split test; python retrieve.py --split val
 # 3. In-Context and RAG (k chosen on validation by make_table.py)
 for m in qwen mistral; do
   python read.py --model $m --mode icl
-  python read.py --model $m --mode rag --k 3 5 10 --split val
-  python read.py --model $m --mode rag --k 3 5 10
+  python read.py --model $m --mode rag --k 1 2 3 5 10 20 --split val
+  python read.py --model $m --mode rag --k 1 2 3 5 10 20
 done
 
 # 4. Generative Adapter (Mistral-7B)

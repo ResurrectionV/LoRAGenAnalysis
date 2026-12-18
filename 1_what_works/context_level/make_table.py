@@ -34,7 +34,7 @@ def shine(ds):  # SHINE answers every SQuAD-N question; the table uses the 2,000
 
 def best_k(model):
     sc = {}
-    for k in (3, 5, 10):
+    for k in (1, 2, 3, 5, 10, 20):
         v = [
             json.load(open(RESULTS / f"{model}_rag_k{k}_val_{ds}.json"))["summary"]["f1"]
             for ds in DATASETS

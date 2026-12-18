@@ -1,6 +1,6 @@
 """Prompt-side baselines: the context (whole document = In-Context, retrieved chunks = RAG) goes into the prompt.
 
-Usage: read.py --model qwen|mistral --mode icl|rag [--k 3 5 10] [--split test|val] --datasets squad musique squad_n
+Usage: read.py --model qwen|mistral --mode icl|rag [--k 1 2 3 5 10 20] [--split test|val] --datasets squad musique squad_n
 """
 
 import argparse, time
